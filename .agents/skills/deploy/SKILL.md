@@ -14,7 +14,8 @@ Execute an **explicit** user deploy request after the package is `done` and depl
 1. Run only when the user **explicitly** requests deploy — never from `project-manager` auto-flow.
 2. Do not treat `APPROVED_USER_REVIEW` or `APPROVED_SPEC_PACKAGE` as deploy approval.
 3. Do not invent deploy commands — use project notes / user-provided commands.
-4. Do not commit/push unless the user explicitly asked as part of deploy procedure.
+4. Do not commit, push or merge. Do not write the task `Status` field. Only release-manager commits (contract § 5.10); see "After deploy: package files" below.
+5. Do not write `manifest.yaml` yourself: return the `approval.deploy` patch below; the root agent in the PM role writes it as soon as the user confirms the deploy, before the deploy command runs.
 
 ## Hard gates
 ```text
@@ -25,7 +26,7 @@ qa.converge == passed (expected prior to done)
 ```
 If deploy approval missing → ask deploy confirmation question (contract § 5.4.1, `.agents/templates/APPROVAL-CONFIRMATION-template.md`); stop with `DEPLOY_APPROVAL_REQUIRED` until user confirms (natural language or `APPROVED_DEPLOY`).
 
-On recording deploy approval (after user confirms):
+Patch to return when the user confirms deploy approval (written by the root agent in the PM role as soon as the user confirms, before the deploy command runs; not by this skill):
 ```yaml
 approval:
   deploy:
@@ -42,6 +43,15 @@ approval:
 5. Prepare rollback per step.
 6. Execute via project conventions.
 7. Write `docs/tasks/<PACKAGE>/release/release-notes.md`.
+8. Follow "After deploy: package files".
+
+## After deploy: package files
+Deploy writes `approval.deploy` (through the patch) and the release notes into the package, so the package has new uncommitted changes.
+- List every package file written or changed by this deploy.
+- Ask the user whether to commit them. Do not commit on your own.
+- If the user agrees, the PM role delegates to release-manager for one commit that contains only package files (contract § 5.10.1). No push, no merge.
+- If the current branch is not `git.working_branch`, return `CLOSING_DEFERRED`: list the files and name the two ways out (the user switches to `working_branch` and asks to continue, or the user commits those files). Do not switch branch, do not commit on another branch, and do not run again by yourself.
+- If the user declines, leave the files as they are; the next REQ will stop at `BRANCH_DIRTY` and list exactly these files.
 
 ## Failure states
 ```text
@@ -49,10 +59,11 @@ DEPLOY_APPROVAL_REQUIRED
 PACKAGE_NOT_FOUND
 PACKAGE_INVALID
 DEPLOY_BLOCKED
+CLOSING_DEFERRED
 ```
 
 ## Stop condition
-Print result token and paths. Never auto-deploy after success.
+Print result token, the package files written, and the commit question. Never auto-deploy after success.
 
 ## Inputs
 - Spec Package `manifest.yaml`

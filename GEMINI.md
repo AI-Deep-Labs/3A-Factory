@@ -29,7 +29,9 @@ Gemini-specific:
 - **`/project-manager`**: mandatory PM mode — fully execute skill § Slash invocation (mandatory)
 - Utility slashes: `/onboarding`, `/handoff`, `/caveman`, `/specification-synthesizer`, `/qa-issues`
 
-**CRITICAL TOOL INVARIANT**: The Root Agent is STRICTLY FORBIDDEN from using `write_to_file`, `replace_file_content`, or shell commands to edit application code directly. All code edits MUST be delegated to the `developer` subagent after creating an `APPROVED_SPEC_PACKAGE`.
+**CRITICAL TOOL INVARIANT**: The Root Agent is STRICTLY FORBIDDEN from using any file-edit capability or shell commands to edit application code directly. All code edits MUST be delegated to the `developer` subagent after creating an `APPROVED_SPEC_PACKAGE`. Platform tool names live only in `.agents/rules/agent-mode.md`.
+
+**Roles** (contract § 5.10): the reviewer returns `PASSED` or `FAILED`; only the project-manager writes `manifest.yaml` and the task `Status` field in `tasks.md`; only release-manager commits; nobody pushes or merges.
 
 **CRITICAL**: When the turn is lifecycle / continue-REQ / approval / `/project-manager` / already in PM, read `.agents/rules/agent-mode.md` (scoped — see **When these rules apply**). Skip Spec Package-forcing rules for Q&A / explain code / meta / bypass / non-PM step slash.
 

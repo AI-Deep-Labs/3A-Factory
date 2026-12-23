@@ -12,9 +12,9 @@ Produce package-local `tasks.md` — Execution Truth and the Develop entry point
 ## Gate
 Do not modify application source code.  
 Do not implement feature code.  
-Only create or update Spec Package artifacts.  
+Only create or update Spec Package artifacts. Do not write `manifest.yaml` or the task `Status` field, do not commit, push or merge (contract § 5.10). Return a `manifest_patch` in the report; the project-manager (PM) writes it.  
 Do not invent architecture decisions or new requirements.  
-Do not mark tasks `done`.  
+Do not mark tasks `done` (PM writes the `Status` field after a `PASSED` review; this skill only creates tasks as `draft` or `ready`).  
 Do not write acceptance criteria bodies (acceptance skill owns `acceptance.md`).
 
 ## Package resolution contract
@@ -49,19 +49,20 @@ Optional: `acceptance.md` (if present, use real AC/UT ids; else `PENDING_ACCEPTA
 1. Resolve package; read inputs.
 2. If Design Status is not `READY_FOR_TASKS` (or design missing/blocked) → `TASKS_BLOCKED`.
 3. Break work into controlled tasks with IDs `TASK-001`…
-4. Each task includes: Title, Status (`draft`|`ready` only from this skill), Objective, Requirement/Design/ADR/Acceptance refs, Dependencies, Expected File Scope, Implementation Notes, Verification, Definition of Done.
-5. No circular dependencies; no references to non-existent IDs; no scope outside requirements/design.
-6. If acceptance missing → acceptance refs may be `PENDING_ACCEPTANCE` (spec-review must fail until resolved).
-7. Write `tasks.md` (Vietnamese). Keep manifest `status: specifying` unless already further along in orchestration.
+4. Each task includes: Title, Status (`draft`|`ready` only from this skill), Objective, Requirement/Design/ADR/Acceptance refs, Dependencies, Expected File Scope (literal file paths, see below), Implementation Notes, Verification, Definition of Done.
+5. Expected File Scope lists files literally, one path per entry. Do not use `*` or `?`, and do not list a directory. `[ ]` and `{ }` are ordinary characters (for example `app/[id]/page.tsx` is valid). Contract § 5.10.1: release-manager commits exactly these paths.
+6. No circular dependencies; no references to non-existent IDs; no scope outside requirements/design.
+7. If acceptance missing → acceptance refs may be `PENDING_ACCEPTANCE` (spec-review must fail until resolved).
+8. Write `tasks.md` (Vietnamese). Return no status change; the package stays `specifying` unless PM is already further along.
 
 ## Output contract
 Follow TASKS-template: Execution Rules, Dependency Graph, Tasks, Execution Summary.
 
 Task status enum: `draft` | `ready` | `in_progress` | `blocked` | `review` | `done` | `cancelled` — producer sets only `draft` or `ready`.
 
-## Manifest updates
-Do not set `execution.current_task` for Develop yet (Phase 3). May leave execution fields unchanged.  
-On blockers, append `validation.blockers`.
+## Manifest updates (patch returned to PM)
+This skill does not write `manifest.yaml`. Do not set `execution.current_task` for Develop yet (Phase 3); leave execution fields unchanged.  
+On blockers, the returned patch appends `validation.blockers`.
 
 ## Failure states
 - `PACKAGE_NOT_FOUND` / `PACKAGE_CONFLICT`

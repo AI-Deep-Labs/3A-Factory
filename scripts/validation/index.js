@@ -3,7 +3,9 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT, result, REQUIRED_SKILLS, exists, walk, parseFrontmatter, read, FORBIDDEN_ACTIVE, HAPPY_TRANSITIONS, PACKAGE_STATUS } = require('./lib');
-const { validateSchemaJson, validateManifestFile } = require('./validate-manifest');
+const { validateSchemaJson, validateManifestFile, validateAllManifests } = require('./validate-manifest');
+const { validateInstructionConsistency } = require('./instruction-consistency');
+const { validateDocumentation } = require('./documentation');
 
 function validatePackageLayout(specsRoot = path.join(ROOT, 'docs/tasks')) {
   const details = [];
@@ -439,5 +441,8 @@ module.exports = {
   validateBuildOutput,
   validateStateFlow,
   validateGreenfield,
-  validateSchemaJson
+  validateSchemaJson,
+  validateAllManifests,
+  validateInstructionConsistency,
+  validateDocumentation
 };

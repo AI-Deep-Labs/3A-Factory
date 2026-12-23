@@ -12,7 +12,7 @@ Compare ≥2 architecture options and record a decision. Optional — only when 
 ## Gate
 Do not modify application source code.  
 Do not implement feature code.  
-Only create or update Spec Package / ADR artifacts.  
+Only create or update Spec Package / ADR artifacts. Do not write `manifest.yaml` or the task `Status` field, do not commit, push or merge (contract § 5.10). Return a `manifest_patch` in the report; the project-manager (PM) writes it.  
 Do not write requirements, tasks, acceptance, or full design as a substitute for this ADR.  
 Do **not** auto-Accept an ADR when user/maintainer review is required.
 
@@ -69,7 +69,7 @@ Project ADR: read relevant analysis/context; package path may be `n/a`.
 2. Resolve package when feature-scoped.
 3. Draft options (≥2), drivers, decision, consequences, risks, follow-up.
 4. Write ADR with status **`Proposed`** (Vietnamese body).
-5. Feature ADR: ensure `decisions/` exists; append manifest `decisions` entry (no duplicates):
+5. Feature ADR: ensure `decisions/` exists; return a manifest patch with this `decisions` entry (no duplicates; PM writes it):
 
 ```yaml
 decisions:
@@ -83,8 +83,8 @@ decisions:
 ## Output contract
 Must include: ADR ID, Title, Status, Scope, Package Path, Related Requirement IDs, Related Design IDs, Context, Decision Drivers, Options, Decision, Consequences, Risks, Follow-up (align with ADR template sections).
 
-## Manifest updates
-Feature: register under `decisions[]` as above. Do not change `approval.*`.  
+## Manifest updates (patch returned to PM)
+This skill does not write `manifest.yaml`. Feature: return the `decisions[]` entry as above. Do not change `approval.*`.  
 Package is **not** ready while required ADRs remain `Proposed` (spec-review / design gates enforce Accepted).
 
 ## Failure states

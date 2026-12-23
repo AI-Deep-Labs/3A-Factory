@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -266,5 +266,165 @@ describe('installer npx/postinstall regression', () => {
     assert.equal(m.geminiDir, true);
     assert.equal(m.claudeDir, true);
     assert.equal(m.cursorDir, true);
+  });
+});
+
+describe('installer preserves spec_config.json (FR-004, DES-API-002)', () => {
+  const CONFIG_REL = '.agents/configs/spec_config.json';
+  const CUSTOM = Buffer.from(
+    '{\r\n  "override": true,\r\n  "project": "my-project",\r\n  "path": "D:/specs"\r\n}',
+    'utf8'
+  );
+  const BROKEN = Buffer.from('{ "override": true, "project": ', 'utf8');
+  const DEFAULT_TEMPLATE = fs.readFileSync(path.join(ROOT, CONFIG_REL));
+
+  before(() => {
+    execFileSync(process.execPath, ['scripts/build.js'], { cwd: ROOT, stdio: 'pipe' });
+  });
+
+  /** Run the installer and return exit status + parsed JSON report (never throws on exit 2). */
+  function run(cwd, extraArgs) {
+    const r = spawnSync(
+      process.execPath,
+      ['scripts/install.js', '--cwd', cwd, '--agent=claude', ...extraArgs, '--json'],
+      { cwd: ROOT, encoding: 'utf8', env: { ...process.env } }
+    );
+    assert.ok(r.stdout, `no stdout (stderr: ${r.stderr})`);
+    return { status: r.status, report: JSON.parse(r.stdout), stdout: r.stdout };
+  }
+
+  function freshWithConfig(content) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '3a-preserve-'));
+    run(tmp, ['--apply']);
+    fs.writeFileSync(path.join(tmp, CONFIG_REL), content);
+    return tmp;
+  }
+
+  function configBackups(tmp) {
+    return fs
+      .readdirSync(path.join(tmp, '.agents/configs'))
+      .filter((f) => f.startsWith('spec_config.json.bak'));
+  }
+
+  const modes = [
+    { name: 'default', args: ['--apply'], result: 'INSTALL_PASSED' },
+    { name: '--force', args: ['--apply', '--force'], result: 'INSTALL_PASSED' },
+    { name: '--force --no-backup', args: ['--apply', '--force', '--no-backup'], result: 'INSTALL_PASSED' },
+    { name: '--dry-run', args: ['--dry-run'], result: 'INSTALL_DRY_RUN' },
+    { name: '--dry-run --force', args: ['--dry-run', '--force'], result: 'INSTALL_DRY_RUN' }
+  ];
+
+  for (const [label, content] of [
+    ['custom config', CUSTOM],
+    ['broken JSON config', BROKEN]
+  ]) {
+    for (const mode of modes) {
+      it(`${label} is kept byte-for-byte with ${mode.name} (preserved, no conflict, exit 0)`, () => {
+        const tmp = freshWithConfig(content);
+        try {
+          const { status, report } = run(tmp, mode.args);
+          assert.equal(status, 0);
+          assert.equal(report.result, mode.result);
+          assert.equal(report.schemaVersion, 1);
+          assert.deepEqual(report.preservedFiles, [CONFIG_REL]);
+          assert.ok(!report.conflicts.includes(CONFIG_REL));
+          assert.ok(!report.skipped.includes(CONFIG_REL));
+          assert.ok(!report.updatedFiles.includes(CONFIG_REL));
+          assert.ok(!report.unchangedFiles.includes(CONFIG_REL));
+          assert.ok(!report.backups.some((b) => b.includes('spec_config.json')));
+          assert.ok(fs.readFileSync(path.join(tmp, CONFIG_REL)).equals(content));
+          assert.deepEqual(configBackups(tmp), []);
+        } finally {
+          fs.rmSync(tmp, { recursive: true, force: true });
+        }
+      });
+    }
+  }
+
+  it('fresh install creates the default config and reports nothing preserved', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '3a-preserve-new-'));
+    try {
+      const { status, report } = run(tmp, ['--apply']);
+      assert.equal(status, 0);
+      assert.deepEqual(report.preservedFiles, []);
+      assert.ok(report.installedFiles.includes(CONFIG_REL));
+      assert.ok(fs.readFileSync(path.join(tmp, CONFIG_REL)).equals(DEFAULT_TEMPLATE));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('dry-run on a fresh target writes nothing and preserves nothing', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '3a-preserve-dry-'));
+    try {
+      const { status, report } = run(tmp, ['--dry-run']);
+      assert.equal(status, 0);
+      assert.deepEqual(report.preservedFiles, []);
+      assert.ok(!fs.existsSync(path.join(tmp, CONFIG_REL)));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('config present but other files missing (upgrade-like): config kept, rest installed', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '3a-preserve-up-'));
+    try {
+      fs.mkdirSync(path.join(tmp, '.agents/configs'), { recursive: true });
+      fs.writeFileSync(path.join(tmp, CONFIG_REL), CUSTOM);
+      const { status, report } = run(tmp, ['--apply']);
+      assert.equal(status, 0);
+      assert.equal(report.result, 'INSTALL_PASSED');
+      assert.deepEqual(report.preservedFiles, [CONFIG_REL]);
+      assert.ok(fs.existsSync(path.join(tmp, 'AGENTS.md')));
+      assert.ok(fs.readFileSync(path.join(tmp, CONFIG_REL)).equals(CUSTOM));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('a conflict on another file still exits 2 while the config stays preserved (not a conflict)', () => {
+    const tmp = freshWithConfig(CUSTOM);
+    try {
+      fs.writeFileSync(path.join(tmp, 'AGENTS.md'), '# customized\n', 'utf8');
+      const { status, report } = run(tmp, ['--apply']);
+      assert.equal(status, 2);
+      assert.equal(report.result, 'INSTALL_CONFLICT');
+      assert.deepEqual(report.conflicts, ['AGENTS.md']);
+      assert.deepEqual(report.preservedFiles, [CONFIG_REL]);
+      assert.ok(fs.readFileSync(path.join(tmp, CONFIG_REL)).equals(CUSTOM));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('--force still overwrites other differing files (with backup) while keeping the config', () => {
+    const tmp = freshWithConfig(CUSTOM);
+    try {
+      fs.writeFileSync(path.join(tmp, 'AGENTS.md'), '# customized\n', 'utf8');
+      const { status, report } = run(tmp, ['--apply', '--force']);
+      assert.equal(status, 0);
+      assert.ok(report.updatedFiles.includes('AGENTS.md'));
+      assert.ok(report.backups.some((b) => b.startsWith('AGENTS.md.bak.')));
+      assert.deepEqual(report.preservedFiles, [CONFIG_REL]);
+      assert.ok(fs.readFileSync(path.join(tmp, CONFIG_REL)).equals(CUSTOM));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('console output names the preserved file', () => {
+    const tmp = freshWithConfig(CUSTOM);
+    try {
+      const r = spawnSync(
+        process.execPath,
+        ['scripts/install.js', '--cwd', tmp, '--agent=claude', '--apply', '--force'],
+        { cwd: ROOT, encoding: 'utf8' }
+      );
+      assert.equal(r.status, 0);
+      assert.match(r.stdout, /PRESERVED: \.agents\/configs\/spec_config\.json/);
+      assert.match(r.stdout, /Preserved:\s+1/);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

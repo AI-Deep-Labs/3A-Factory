@@ -19,6 +19,12 @@ const {
 
 const VALID_AGENTS = ['claude', 'gemini', 'cursor'];
 const SKIP_SKILL_NAMES = new Set(['plan']);
+/**
+ * Files that carry user configuration (DES-API-002): when they already exist they are never
+ * read, written or backed up, in any mode (including --force). They are reported in
+ * `preservedFiles`, not as conflicts. Missing files are created from the template as usual.
+ */
+const PRESERVE_FILES = new Set(['.agents/configs/spec_config.json']);
 /** npm lifecycle events that must never scaffold a consumer project */
 const NPM_AUTO_LIFECYCLES = new Set(['postinstall', 'install', 'preinstall', 'prepare']);
 
@@ -93,6 +99,7 @@ const report = {
   updatedFiles: [],
   unchangedFiles: [],
   conflicts: [],
+  preservedFiles: [],
   backups: [],
   skipped: [],
   result: null
@@ -104,6 +111,7 @@ const stats = {
   updatedFiles: 0,
   backups: 0,
   unchanged: 0,
+  preserved: 0,
   skipped: 0,
   conflicts: 0
 };
@@ -233,7 +241,8 @@ Targets:
 Modes:
   --dry-run     Print actions only
   --apply       Write files (default when not --dry-run)
-  --force       Overwrite existing differing files (backup unless --no-backup)
+  --force       Overwrite existing differing files (backup unless --no-backup);
+                an existing .agents/configs/spec_config.json is always preserved
   --no-backup   Skip backups on force overwrite
   --cwd <path>  Install root (default: INIT_CWD or cwd)
   --json        Machine-readable install report on stdout
@@ -429,6 +438,13 @@ function writeFileAction(destRel, content, required) {
     stats.createdDirs++;
   }
 
+  if (PRESERVE_FILES.has(rel) && fs.existsSync(full)) {
+    stats.preserved++;
+    report.preservedFiles.push(rel);
+    logInfo(`PRESERVED: ${rel}`);
+    return 'PRESERVED';
+  }
+
   if (fs.existsSync(full)) {
     const existing = fs.readFileSync(full, 'utf8');
     if (sameContent(existing, content)) {
@@ -582,6 +598,7 @@ try {
     console.log(`Backups:      ${stats.backups}`);
     console.log(`Unchanged:    ${stats.unchanged}`);
     console.log(`Conflicts:    ${stats.conflicts}`);
+    console.log(`Preserved:    ${stats.preserved}`);
     console.log(`Shared:       AGENTS.md, .agents/{templates,contracts,schemas,skills}, docs/`);
     console.log(`Note:         Installer does not create docs/tasks/ packages, docs/decisions, or docs/misc.`);
   }

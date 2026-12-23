@@ -1,6 +1,6 @@
 ---
 name: develop
-description: Task executor for Spec Packages — implements one ready task under APPROVED_SPEC_PACKAGE with scope gates; writes implementation evidence; hands off to review. Never marks task done or deploys.
+description: Task executor for Spec Packages — implements one ready task under APPROVED_SPEC_PACKAGE with scope gates; writes implementation evidence; hands off to review. Never marks task done, commits or deploys.
 argument-hint: "[REQ-<NNNNNN>-<slug> or package path] [optional TASK-NNN]"
 ---
 
@@ -14,8 +14,9 @@ Do not invent requirements or architecture.
 Do not expand business scope.  
 Do not auto-approve.  
 Do not deploy.  
-Do not commit/push unless the user explicitly asked in this session (default: do not).  
-Do not mark task `done` (review owns that).  
+Do not commit, push or merge: only release-manager commits, after the review is `PASSED` (contract § 5.10).  
+Do not mark task `done`; do not write `manifest.yaml` or the task `Status` field (PM writes them from your report).  
+Do not ask the user directly; return a question to PM, which asks.  
 Do not write new evidence under legacy `docs/qa` or `docs/reviews` for Spec Package features.
 
 ## Package resolution
@@ -76,13 +77,12 @@ Existing Code Findings, Implementation Constraints, Verification Commands
 ## Scope gate
 May edit:
 - Files in Expected File Scope
-- Necessary test files for the task
-- Directly related files discovered in codebase **only after** updating `tasks.md` with reason; no architecture/business scope expansion
+- A necessary test file that is not in the scope: write its path and reason into the task's Expected File Scope in `tasks.md` **before** creating it (the only edit this skill makes to `tasks.md`; never the `Status` field), and repeat it under "Scope Deviations" in the evidence. This does not change business scope, so approvals stay valid; the reviewer checks the reason (contract § 5.10.1).
 
-Significant scope growth → `TASK_SCOPE_CHANGE_REQUIRED` (stop; route tasks/design).
+Any other scope growth → `TASK_SCOPE_CHANGE_REQUIRED` (stop; route tasks/design). No architecture/business scope expansion.
 
-## Task lifecycle / manifest
-On start:
+## Task lifecycle / manifest (written by PM, not by this skill)
+This skill does not write `manifest.yaml` or the task `Status` field. PM writes the states below from your report and the hand-off. On start:
 ```text
 task.status: in_progress
 manifest.status: implementing
@@ -135,7 +135,7 @@ APPROVAL_REQUIRED
 - relevant codebase and tests
 
 ## Output contract
-Implementation evidence at `docs_root/<PACKAGE>/reviews/TASK-<NNN>-implementation.md`. Return a pass/fail report to `project-manager`. DO NOT update `manifest.yaml` yourself.
+Implementation evidence at `docs_root/<PACKAGE>/reviews/TASK-<NNN>-implementation.md`. Return a pass/fail report (with the intended `manifest_patch`) to `project-manager`. DO NOT update `manifest.yaml` or the task `Status` field yourself.
 
 ## Stop condition
-Hand off back to `project-manager` with evidence path. Do not start QA. Do not mark `done`. Greenfield only — require Spec Package.
+Hand off back to `project-manager` with evidence path. Do not start QA. Do not mark `done` and do not commit. Greenfield only — require Spec Package.

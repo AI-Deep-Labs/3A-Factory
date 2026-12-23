@@ -45,7 +45,7 @@ manifest.yaml   = Package State Truth
 
 - No coding from raw requirements.
 - Develop requires spec package approval (+ develop approval when high-risk). User confirms at each gate — see contract § 5.4.1.
-- Review alone marks tasks `done`.
+- Roles (contract § 5.10): the reviewer returns `PASSED` or `FAILED`; only PM writes `manifest.yaml` and marks a task `done`; only release-manager commits; nobody pushes or merges.
 - QA max 3 auto-fix attempts; converge then user review confirmation.
 - Deploy needs explicit deploy confirmation; never auto-deploy.
 

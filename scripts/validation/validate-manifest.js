@@ -3,66 +3,36 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT, result, exists, read } = require('./lib');
+const yamlLite = require('./yaml-lite');
+const schemaLite = require('./json-schema-lite');
 
+const SCHEMA_REL = '.agents/schemas/spec-package-manifest.schema.json';
+const TEMPLATE_REL = '.agents/templates/SPEC-PACKAGE-MANIFEST-template.yaml';
+
+/** Read manifest YAML (yaml-lite subset). Throws YamlUnsupportedError. */
 function parseSimpleYaml(text) {
-  // Semantic YAML subset for manifest validation (not a full YAML parser).
-  const obj = {};
-  const lines = text.replace(/\r\n/g, '\n').split('\n');
-  const stack = [{ indent: -1, obj }];
-  for (const raw of lines) {
-    if (!raw.trim() || raw.trim().startsWith('#')) continue;
-    const indent = raw.match(/^\s*/)[0].length;
-    const line = raw.trim();
-    while (stack.length > 1 && indent <= stack[stack.length - 1].indent) stack.pop();
-    const parent = stack[stack.length - 1].obj;
-    if (line.startsWith('- ')) {
-      const val = line.slice(2).trim();
-      if (!Array.isArray(parent._arr)) parent._arr = [];
-      if (val.includes(':')) {
-        const [k, ...rest] = val.split(':');
-        const item = {};
-        item[k.trim()] = rest.join(':').trim().replace(/^"|"$/g, '');
-        parent._arr.push(item);
-        stack.push({ indent, obj: item });
-      } else {
-        parent._arr.push(val === 'null' ? null : val.replace(/^"|"$/g, ''));
-      }
-      continue;
-    }
-    const idx = line.indexOf(':');
-    if (idx === -1) continue;
-    const key = line.slice(0, idx).trim();
-    let val = line.slice(idx + 1).trim();
-    if (val === '') {
-      const child = {};
-      parent[key] = child;
-      stack.push({ indent, obj: child });
-    } else if (val === 'null') parent[key] = null;
-    else if (val === '{}' ) parent[key] = {};
-    else if (val === '[]') parent[key] = [];
-    else if (/^\d+$/.test(val)) parent[key] = Number(val);
-    else parent[key] = val.replace(/^"|"$/g, '');
-  }
-  return obj;
+  return yamlLite.parse(text);
+}
+
+function loadSchema() {
+  return JSON.parse(read(SCHEMA_REL));
+}
+
+function isPlainObject(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
 }
 
 function validateManifestObject(manifest, folderName) {
   const details = [];
-  const req = [
-    'schema_version', 'id', 'slug', 'title', 'risk', 'status',
-    'artifacts', 'decisions', 'validation', 'approval', 'execution', 'review', 'qa'
-  ];
-  for (const k of req) {
-    if (manifest[k] === undefined) details.push(`missing field: ${k}`);
+  if (!isPlainObject(manifest)) {
+    return ['manifest is not a mapping'];
   }
-  if (manifest.schema_version !== 1 && manifest.schema_version !== '1') {
-    details.push('schema_version must be 1');
-  }
-  if (manifest.id && !/^REQ-[0-9]{6}$/.test(String(manifest.id))) {
-    details.push(`invalid id: ${manifest.id}`);
-  }
-  if (manifest.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(manifest.slug))) {
-    details.push(`invalid slug: ${manifest.slug}`);
+  try {
+    const r = schemaLite.validate(loadSchema(), manifest);
+    details.push(...r.errors);
+  } catch (err) {
+    if (err instanceof schemaLite.SchemaKeywordError) details.push(err.message);
+    else throw err;
   }
   if (folderName) {
     const m = folderName.match(/^REQ-([0-9]{6})-(.+)$/);
@@ -72,36 +42,92 @@ function validateManifestObject(manifest, folderName) {
       if (manifest.slug !== m[2]) details.push('folder/manifest slug mismatch');
     }
   }
-  if (!['low', 'medium', 'high'].includes(manifest.risk)) details.push(`invalid risk: ${manifest.risk}`);
   return details;
 }
 
-function validateManifestFile(manifestPath, folderName) {
-  if (!fs.existsSync(manifestPath)) {
-    return result(false, 'MANIFEST_INVALID', ['manifest missing']);
+function validateManifestText(text, folderName) {
+  let manifest;
+  try {
+    manifest = parseSimpleYaml(text);
+  } catch (err) {
+    if (err instanceof yamlLite.YamlUnsupportedError) {
+      return result(false, 'MANIFEST_INVALID', [`${err.message} (${err.reason})`]);
+    }
+    throw err;
   }
-  const text = fs.readFileSync(manifestPath, 'utf8');
-  const manifest = parseSimpleYaml(text);
   const details = validateManifestObject(manifest, folderName);
   return details.length
     ? result(false, 'MANIFEST_INVALID', details)
     : result(true, 'MANIFEST_VALID', []);
 }
 
+function validateManifestFile(manifestPath, folderName) {
+  if (!fs.existsSync(manifestPath)) {
+    return result(false, 'MANIFEST_INVALID', ['manifest missing']);
+  }
+  return validateManifestText(fs.readFileSync(manifestPath, 'utf8'), folderName);
+}
+
 function validateSchemaJson() {
-  const rel = '.agents/schemas/spec-package-manifest.schema.json';
-  if (!exists(rel)) return result(false, 'MANIFEST_INVALID', ['schema missing']);
+  if (!exists(SCHEMA_REL)) return result(false, 'MANIFEST_INVALID', ['schema missing']);
   try {
-    JSON.parse(read(rel));
-    return result(true, 'MANIFEST_VALID', ['schema JSON parse OK (semantic validator, not full AJV)']);
+    const schema = JSON.parse(read(SCHEMA_REL));
+    schemaLite.assertSupported(schema);
+    return result(true, 'MANIFEST_VALID', ['schema parsed and every keyword is supported by the built-in checker']);
   } catch (err) {
     return result(false, 'MANIFEST_INVALID', [err.message]);
   }
 }
 
+/** Template with placeholders replaced by sample values. */
+function renderTemplateManifest() {
+  const text = read(TEMPLATE_REL)
+    .replace(/\{\{REQ_ID\}\}/g, 'REQ-000999')
+    .replace(/\{\{SLUG\}\}/g, 'template-check')
+    .replace(/\{\{TITLE\}\}/g, 'Template check')
+    .replace(/\{\{RISK\}\}/g, 'low');
+  return { text, folderName: 'REQ-000999-template-check' };
+}
+
+function listPackageManifests(relRoot) {
+  const abs = path.join(ROOT, relRoot);
+  if (!fs.existsSync(abs)) return [];
+  return fs
+    .readdirSync(abs)
+    .filter((n) => fs.statSync(path.join(abs, n)).isDirectory())
+    .sort()
+    .map((n) => ({ label: `${relRoot}/${n}`, file: path.join(abs, n, 'manifest.yaml'), folder: n }))
+    .filter((e) => /^REQ-/.test(e.folder));
+}
+
+/** Validate every manifest in docs/tasks, examples/spec-packages and the rendered template. */
+function validateAllManifests() {
+  const details = [];
+  for (const rel of ['docs/tasks', 'examples/spec-packages']) {
+    for (const e of listPackageManifests(rel)) {
+      const r = validateManifestFile(e.file, e.folder);
+      if (!r.ok) details.push(...r.details.map((d) => `${e.label}: ${d}`));
+    }
+  }
+  if (!exists(TEMPLATE_REL)) {
+    details.push(`${TEMPLATE_REL}: template missing`);
+  } else {
+    const { text, folderName } = renderTemplateManifest();
+    if (/\{\{[A-Z_]+\}\}/.test(text)) details.push(`${TEMPLATE_REL}: unknown placeholder left after substitution`);
+    const r = validateManifestText(text, folderName);
+    if (!r.ok) details.push(...r.details.map((d) => `${TEMPLATE_REL}: ${d}`));
+  }
+  return details.length
+    ? result(false, 'MANIFEST_INVALID', details)
+    : result(true, 'MANIFEST_VALID', []);
+}
+
 module.exports = {
   parseSimpleYaml,
   validateManifestObject,
+  validateManifestText,
   validateManifestFile,
-  validateSchemaJson
+  validateSchemaJson,
+  validateAllManifests,
+  renderTemplateManifest
 };

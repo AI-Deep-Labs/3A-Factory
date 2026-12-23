@@ -70,9 +70,9 @@
     "artifacts": {
       "type": "object",
       "additionalProperties": false,
+      "description": "Canonical paths only; existence of required files is checked by spec-review. Required: raw, analysis, requirements, design, tasks, acceptance. Optional: discovery, spec_review.",
       "required": [
         "raw",
-        "discovery",
         "analysis",
         "requirements",
         "design",
@@ -86,7 +86,8 @@
         "requirements": { "type": "string", "minLength": 1 },
         "design": { "type": "string", "minLength": 1 },
         "tasks": { "type": "string", "minLength": 1 },
-        "acceptance": { "type": "string", "minLength": 1 }
+        "acceptance": { "type": "string", "minLength": 1 },
+        "spec_review": { "type": "string", "minLength": 1 }
       }
     },
     "decisions": {
@@ -213,6 +214,37 @@
             { "type": "string", "format": "date-time" },
             { "type": "null" }
           ]
+        }
+      }
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional branch and commit state written by the project manager from release-manager reports.",
+      "properties": {
+        "working_branch": {
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "null" }
+          ]
+        },
+        "branch_guard_status": {
+          "type": "string",
+          "enum": ["pending", "awaiting_user_action", "done", "not_applicable"]
+        },
+        "commits": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "TASK-NNN to short commit hash. An all-digit hash may be read by YAML as an integer; null means the task changed no code.",
+          "patternProperties": {
+            "^TASK-[0-9]{3}$": {
+              "oneOf": [
+                { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+                { "type": "integer", "minimum": 0 },
+                { "type": "null" }
+              ]
+            }
+          }
         }
       }
     },

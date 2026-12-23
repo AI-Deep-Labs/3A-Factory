@@ -13,9 +13,10 @@ Final consistency gate before user review: package ↔ code ↔ evidence.
 Do not modify application source code.  
 Do not invent large requirement/architecture changes.  
 Do not approve deploy.  
+Do not write `manifest.yaml` or the task `Status` field and do not commit, push or merge (contract § 5.10): return a `manifest_patch`; PM writes it.  
 Do not mark `done` if evidence is incomplete.  
 Do not ignore mismatches.  
-May fix obvious broken references / non-semantic metadata / simple manifest summary mismatches — record every correction in the report.
+May fix obvious broken references / non-semantic metadata in package documents — record every correction in the report. Report manifest summary mismatches in the returned patch instead of editing the manifest.
 
 ## Package resolution
 `docs_root/REQ-…/`; `PACKAGE_CONFLICT` / `PACKAGE_NOT_FOUND`.
@@ -65,7 +66,8 @@ docs_root/<PACKAGE>/qa/converge-report.md
 Template: `.agents/templates/CONVERGE-REPORT-template.md` (Vietnamese).  
 Result: `PASSED` | `FAILED`.
 
-## Manifest updates
+## Manifest updates (patch returned to PM)
+This skill does not write `manifest.yaml`; it returns the patch below.
 FAILED:
 ```yaml
 qa.converge: failed
@@ -78,7 +80,7 @@ PASSED:
 status: awaiting_user_review
 qa.converge: passed
 ```
-Ask **user review confirmation question** (contract § 5.4.1; `.agents/templates/APPROVAL-CONFIRMATION-template.md`).  
+Return the **user review confirmation question** (contract § 5.4.1; `.agents/templates/APPROVAL-CONFIRMATION-template.md`) to PM, which asks the user.  
 Do **not** set `done`. Do **not** deploy.
 
 ## Failure states

@@ -1,10 +1,14 @@
 # Command Reference
 
-Chỉ document slash commands có trong `.agents/commands/`. Version **3.2.3**. Không có `/plan`.
+Chỉ document slash commands có trong `.agents/commands/`. Version **4.2.3**. Không có `/plan`.
 
 **Nguồn authoring:** `.agents/commands/<name>.md` → installer emit `.cursor/rules/*.mdc`, `.claude/commands/*.md`, `.gemini/commands/*.toml`.
 
 **Auto-intake:** Trong repo đã onboard, NL **lifecycle / tiếp REQ / approval** → `project-manager` (Intent gate trước). Q&A / giải thích code / slash bước → **không** mở PM. Slash bên dưới là override thủ công. Chi tiết: `AGENTS.md` § Auto-intake.
+
+**Phân vai (contract § 5.10):** reviewer chỉ trả `PASSED` hoặc `FAILED`; chỉ `project-manager` ghi `manifest.yaml` và trường `Status` của task trong `tasks.md`; chỉ `release-manager` commit (local); không vai nào push hoặc merge. Step slash bên dưới là override thủ công; khi gọi trực tiếp, agent gốc chỉ giữ vai PM để áp patch sau khi skill trả `manifest_patch`.
+
+**Git:** sau `/triage`, PM tạo nhánh REQ (`branch-guard` Phase A) trước `/grill-me` hoặc `/analyze`. Sau mỗi review `PASSED`, `release-manager` commit local phạm vi của task; sau nghiệm thu, một commit local kết thúc chỉ chứa tệp package. Không push, không merge.
 
 **Approvals:** Agent hỏi xác nhận tại mỗi gate; user trả lời có/không hoặc tự nhiên — không cần gõ token `APPROVED_*`. Chi tiết: `docs/approvals.md`, contract § 5.4.1.
 
@@ -14,11 +18,11 @@ Chỉ document slash commands có trong `.agents/commands/`. Version **3.2.3**. 
 
 | Field | Content |
 |---|---|
-| Purpose | Phân loại yêu cầu thô; tạo Spec Package skeleton |
+| Purpose | Phân loại yêu cầu thô; tạo thư mục package và `raw.md` (PM tạo `manifest.yaml` từ template, rồi tạo nhánh REQ) |
 | When to use | Request mới |
 | Inputs | Mô tả user |
 | Outputs | Package id, slug, risk hint |
-| Artifacts changed | `docs/tasks/REQ-…/manifest.yaml`, `raw.md` |
+| Artifacts changed | `docs/tasks/REQ-…/raw.md` (manifest do PM ghi từ patch) |
 | Manifest transitions | → `triaged` |
 | Approval required | No |
 | Failure states | Id conflict / invalid slug |
@@ -35,7 +39,7 @@ Chỉ document slash commands có trong `.agents/commands/`. Version **3.2.3**. 
 | When to use | Sau triage khi chưa đủ rõ |
 | Inputs | Package đang clarifying |
 | Outputs | Câu trả lời ghi vào discovery |
-| Artifacts changed | `discovery.md`, manifest |
+| Artifacts changed | `discovery.md` (optional artifact), manifest |
 | Manifest transitions | `clarifying` (và related) |
 | Approval required | No |
 | Failure states | Không có package |
@@ -50,7 +54,7 @@ Chỉ document slash commands có trong `.agents/commands/`. Version **3.2.3**. 
 |---|---|
 | Purpose | Impact / risk analysis |
 | When to use | Sau triage hoặc discovery |
-| Inputs | raw (+ discovery) |
+| Inputs | raw (+ discovery nếu có) |
 | Outputs | Risk level, scope |
 | Artifacts changed | `analysis.md` |
 | Manifest transitions | → `analyzed` |
@@ -67,7 +71,7 @@ Chỉ document slash commands có trong `.agents/commands/`. Version **3.2.3**. 
 |---|---|
 | Purpose | Business Truth — FR/BR/NFR |
 | When to use | Sau analyze |
-| Inputs | analysis (+ discovery) |
+| Inputs | analysis (+ discovery nếu có) |
 | Outputs | Requirements IDs |
 | Artifacts changed | `requirements.md` |
 | Manifest transitions | `specifying` |
@@ -167,7 +171,7 @@ Chỉ document slash commands có trong `.agents/commands/`. Version **3.2.3**. 
 
 | Field | Content |
 |---|---|
-| Purpose | Orchestrator producer (requirements…spec-review) |
+| Purpose | Orchestrator producer (requirements…spec-review); persona phụ trách: `architect` |
 | When to use | Sau analyze khi muốn chạy chuỗi Spec Package |
 | Inputs | analyzed package |
 | Outputs | Complete Spec Package + review |
@@ -206,7 +210,7 @@ Chỉ document slash commands có trong `.agents/commands/`. Version **3.2.3**. 
 | When to use | Task ready, package approved |
 | Inputs | tasks.md, design, current task id |
 | Outputs | Code + implementation evidence |
-| Artifacts changed | App source (scope), `reviews/` evidence, manifest |
+| Artifacts changed | App source (đúng Expected File Scope), `reviews/` evidence; trả `manifest_patch` cho PM |
 | Manifest transitions | `implementing` → sẵn sàng review |
 | Approval required | `APPROVED_SPEC_PACKAGE` (+ `APPROVED_DEVELOP` nếu high risk) |
 | Failure states | Not approved / dependency blocked / wrong task |
@@ -219,14 +223,14 @@ Chỉ document slash commands có trong `.agents/commands/`. Version **3.2.3**. 
 
 | Field | Content |
 |---|---|
-| Purpose | Code review task; **chỉ review** đánh dấu task `done` |
+| Purpose | Code review task; reviewer chỉ trả `PASSED` hoặc `FAILED` (PM ghi `done` sau commit) |
 | When to use | Sau develop một task |
 | Inputs | Diff vs design/tasks |
 | Outputs | PASS/FAIL + evidence |
-| Artifacts changed | review evidence, `tasks.md` status, manifest |
+| Artifacts changed | review evidence (`manifest_patch` trả về PM; PM ghi `tasks.md` và manifest) |
 | Manifest transitions | `reviewing` → next implement / qa |
 | Approval required | No (user token không thay review) |
-| Failure states | FAIL → quay develop cùng task |
+| Failure states | FAIL → quay develop cùng task; PASS → `release-manager` commit local rồi PM ghi `done` |
 | Stop condition | PASS hoặc FAIL đã ghi |
 | Example | `/review` |
 
@@ -298,7 +302,7 @@ Chỉ document slash commands có trong `.agents/commands/`. Version **3.2.3**. 
 | Command | Purpose |
 |---|---|
 | `/onboarding` | Scaffold repo lần đầu — detect project, fill `docs/project_overview.md` |
-| `/handoff` | Ghi handoff note vào `docs/misc/` |
+| `/handoff` | Ghi handoff note vào `docs/misc/compact/` (hoặc `<REQ>/misc/compact/`, theo `spec_config.json`) |
 | `/caveman` | Brainstorm nhanh trước khi formalize spec |
 | `/specification-synthesizer` | Tổng hợp design doc từ artifacts hiện có |
 | `/qa-issues` | Ghi QA issues vào `docs/misc/` khi user reject review |

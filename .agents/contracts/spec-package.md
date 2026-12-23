@@ -21,13 +21,13 @@ docs/tasks/
 └── REQ-000001-example-feature/
     ├── manifest.yaml
     ├── raw.md
-    ├── discovery.md
+    ├── discovery.md          (optional)
     ├── analysis.md
     ├── requirements.md
     ├── design.md
     ├── tasks.md
     ├── acceptance.md
-    ├── spec-review.md
+    ├── spec-review.md        (written by spec-review)
     ├── decisions/
     │   └── ADR-000001-example.md
     ├── reviews/
@@ -45,7 +45,7 @@ docs/tasks/
 
 - One feature ↔ one package.
 - Folder format: `REQ-<6 digits>-<kebab-case-slug>` (illustrative example only: `REQ-000001-example-feature` — **not** an allocated id).
-- The agent allocates real ids by listing `docs/tasks/REQ-*` directory names and applying `next = max + 1` (none → `000001`). Same idea for ADR under `decisions/` / `docs/decisions/`. Ignore examples in this contract and other tooling files. No allocator script.
+- The agent allocates real ids by taking the largest REQ number found in **both** the `docs/tasks/REQ-*` directory names **and** the local and remote-tracking branch names (those ending in `/REQ-<NNNNNN>-<slug>`), then applying `next = max + 1` (none → `000001`). A package committed only on an unmerged REQ branch is therefore never reused. Branch names come from `git for-each-ref "--format=%(refname)" refs/heads refs/remotes` (no `fetch` needed); outside a Git repo only directory names count. Same idea for ADR under `decisions/` / `docs/decisions/` (directories only). Ignore examples in this contract and other tooling files. No allocator script.
 - New feature artifacts **must** live inside the package.
 - Global project documentation may remain outside `docs/tasks/` (for example `docs/project_overview.md`).
 - Feature-specific ADR lives under `decisions/`.
@@ -61,7 +61,7 @@ docs/tasks/
 | Artifact | Authoritative responsibility |
 |---|---|
 | `raw.md` | Original unnormalized request |
-| `discovery.md` | Q&A, clarification, assumptions, and edge cases |
+| `discovery.md` (optional) | Q&A, clarification, assumptions, and edge cases (present only when a Q&A or clarification step ran) |
 | `analysis.md` | Current state, impact, dependency, and risk |
 | `requirements.md` | Business Truth — WHAT and WHY |
 | `decisions/*.md` | Decision Truth — options, trade-offs, and rationale |
@@ -83,6 +83,33 @@ docs/tasks/
 - `acceptance.md` must not expand scope.
 - Develop must not change requirements or design on its own.
 - When information is missing, return control to the correct **producer** artifact / skill.
+
+### Manifest `artifacts` (single list)
+
+The manifest `artifacts` map and `.agents/schemas/spec-package-manifest.schema.json` use this one list. Values are canonical relative paths; the manifest does not claim a file exists (`spec-review` checks that required files exist).
+
+| Kind | Keys |
+|---|---|
+| Required | `raw`, `analysis`, `requirements`, `design`, `tasks`, `acceptance` |
+| Optional | `discovery`, `spec_review` |
+
+- Any other key is rejected by the schema.
+- `discovery.md` is optional: a missing `discovery.md` is never a blocker for any skill or for `spec-review`.
+- `spec_review` is optional because `spec-review.md` only exists after the review step; the spec gate still needs a `PASSED` result.
+
+### Manifest `git` (optional)
+
+`git` is an optional root field; every child is optional and no other child is allowed.
+
+| Field | Valid values |
+|---|---|
+| `working_branch` | non-empty string, or `null` |
+| `branch_guard_status` | `pending`, `awaiting_user_action`, `done`, `not_applicable` |
+| `commits` | keys `TASK-NNN`; value is a hash matching `[0-9a-f]{7,40}`, a non-negative integer, or `null` |
+
+- Always write a commit hash in quotes: an unquoted hash made only of digits is read by YAML as an integer (the schema accepts it, but quoting avoids a lossy read).
+- `null` means the task changed no code and has no commit.
+- `schema_version` stays `1`: this change only adds optional fields and relaxes `discovery`.
 
 ---
 
@@ -299,7 +326,7 @@ ready → in_progress → review → done
 ```
 
 Exceptions: `blocked`, `cancelled`.  
-Only the **review** skill may move a task from `review` → `done`.
+A task moves from `review` → `done` only after the reviewer returns `PASSED`; the project-manager records that change (§ 5.10).
 
 ### QA auto-loop
 
@@ -395,7 +422,7 @@ When any skill needs to locate, read, or create a Spec Package:
    - Ensure `<path>/<project>/tasks/` directory exists (create it recursively if not exists).
 4. **Package directory layout**:
    - Package directory format: `docs_root/REQ-<NNNNNN>-<slug>/`
-   - Allocating IDs: List `docs_root/REQ-*` directory names and apply `next = max + 1` (none → `000001`).
+   - Allocating IDs: take the largest REQ number from `docs_root/REQ-*` directory names **and** from local and remote-tracking branch names ending in `/REQ-<NNNNNN>-<slug>` (see § 5.1), then apply `next = max + 1` (none → `000001`).
 
 ### 5.9.4 Project immutability
 
@@ -421,6 +448,42 @@ When any skill needs to locate, read, or create a Spec Package:
 - **Repository containment**: The `.agents/` configuration and tooling directory (including `.agents/configs/spec_config.json`, `.agents/contracts/`, `.agents/skills/`) always stays inside the repository and is never moved externally.
 - **Selective redirection**: Only Spec Package tasks documentation (equivalent to `docs/tasks/REQ-*`) is redirected to `<path>/<project>/tasks/`. All package artifacts, including review and QA evidence under `reviews/` and `qa/`, reside inside `docs_root/REQ-<NNNNNN>-<slug>/`.
 - **Repo-level documentation**: The repository's local `docs/` folder still exists for repository-specific overviews (e.g., `docs/project_overview.md`, repo-level architecture guides).
+
+---
+
+## 5.10 Roles and state writes
+
+This section is the single role rule. Every skill, command, persona and context file refers to it and must not state a different one.
+
+| Role | May do | Must not do |
+|---|---|---|
+| Reviewer | Return `PASSED` or `FAILED` with findings in review evidence | Write `manifest.yaml`, mark a task `done`, commit |
+| project-manager (PM) | Write `manifest.yaml` and the `Status` field of each task in `tasks.md` (including `done` after `PASSED`) | Run commits itself, push, merge |
+| release-manager | Commit: per task (`branch-guard` Phase B) and the closing commit (Phase C) | Push, merge, write `manifest.yaml` |
+| Other skills and subagents | Write their own artifact | Write `manifest.yaml` or the task `Status` field, commit, push, merge |
+
+- PM delegates commits to release-manager; PM does not run them. No role pushes or merges.
+- A child skill returns a `manifest_patch` in its report. The "Manifest updates" section of a skill describes the patch to return, not a command to write the file.
+- Task state is stored in `tasks.md`. The manifest keeps only `execution.current_task`, `completed_tasks` and `blocked_tasks`; it has no root key `tasks`. (The wording `tasks.<TASK_ID>.status` in a skill refers to the `Status` field in `tasks.md`.)
+- `triage` creates the package folder and `raw.md` and returns `id`, `slug`, `title` and `risk`; PM creates `manifest.yaml` from the template.
+- When the user invokes a step slash directly, the root agent keeps the PM role only to apply the patch after the skill finishes. It does not open the PM flow.
+- Platform tool names appear only in the table in `.agents/rules/agent-mode.md`; all other instructions describe capabilities (delegate to a subagent, ask the user, edit files).
+
+### 5.10.1 What a commit may contain (BR-005)
+
+- **Task commit** (after the review result is `PASSED`, on `working_branch`, index empty): only (1) the task's Expected File Scope, (2) test files recorded for that task, and (3) the current REQ package when it is inside the repo and not gitignored. The user's unrelated files are never included.
+- Expected File Scope lists files literally. `*` and `?` are the only wildcard characters; `[ ]` and `{ }` are ordinary characters (for example `app/[id]/page.tsx` is valid). A directory entry is not allowed.
+- A package that is gitignored or outside the repo is never added with `--force`; the task commit contains the scope only and the flow continues.
+- A test file outside the scope: the developer writes its path and reason into the task's Expected File Scope in `tasks.md` **before** creating it, and repeats it under "Scope Deviations" in the implementation evidence. This does not change business scope, so approvals stay valid; the reviewer checks the reason. Any other scope growth is `TASK_SCOPE_CHANGE_REQUIRED`.
+- **Closing commit**: after the user confirms acceptance and PM has written the final package files, release-manager creates one commit containing only package files, message `docs(<REQ-ID>): close spec package`. The hash is not written to the manifest. No push, no merge. If the current branch is not `working_branch`, the result is `CLOSING_DEFERRED` and nothing is switched or retried automatically.
+- A package that is gitignored or outside the repo gets `CLOSING_NOT_NEEDED`.
+
+| Token | Meaning | Handler |
+|---|---|---|
+| `COMMIT_BLOCKED` | Wrong branch, index not empty, scope empty/wildcard/directory/ignored, or Git error | PM |
+| `COMMIT_NOTHING_STAGED` | Task scope has no change | PM asks the user |
+| `CLOSING_DEFERRED` | Not on `working_branch` when the closing commit is due | User |
+| `CLOSING_NOT_NEEDED` | Package has nothing to commit | PM continues |
 
 ---
 

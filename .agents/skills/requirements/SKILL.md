@@ -1,18 +1,18 @@
 ---
 name: requirements
-description: Write Business Truth requirements.md inside a Spec Package from raw, discovery, and analysis. No design, tasks, or code.
+description: Write Business Truth requirements.md inside a Spec Package from raw, analysis, and discovery if present. No design, tasks, or code.
 argument-hint: "[REQ-<NNNNNN>-<slug> or package path]"
 ---
 
 # Requirements
 
 ## Purpose
-Transform `raw.md`, `discovery.md`, and `analysis.md` into authoritative `requirements.md` (Business Truth — WHAT and WHY).
+Transform `raw.md`, `analysis.md`, and `discovery.md` (if present) into authoritative `requirements.md` (Business Truth — WHAT and WHY).
 
 ## Gate
 Do not modify application source code.  
 Do not implement feature code.  
-Only create or update Spec Package artifacts.  
+Only create or update Spec Package artifacts. Do not write `manifest.yaml` or the task `Status` field, do not commit, push or merge (contract § 5.10). Return a `manifest_patch` in the report; the project-manager (PM) writes it.  
 Do **not**: choose architecture; write technical design; split implementation tasks; write code; invent scope absent from source artifacts; answer critical open questions unilaterally.
 
 ## Package resolution contract
@@ -37,21 +37,22 @@ Follow contract § 5.9:
 Mandatory:
 - `manifest.yaml`
 - `raw.md`
-- `discovery.md`
 - `analysis.md`
 - `.agents/templates/REQUIREMENTS-template.md`
 - Spec Package contract
+Optional:
+- `discovery.md` (use it when it exists; a missing file is never a blocker)
 
 If `analysis.md` missing → `REQUIREMENTS_BLOCKED`.
 
 ## Process
 1. Resolve package; read inputs + contract + template.
-2. If critical open questions remain in discovery/analysis → do not mark ready; add validation blockers; return to `grill-me` / `analyze`.
+2. If critical open questions remain in analysis or in `discovery.md` (if present) → do not mark ready; add validation blockers; return to `grill-me` / `analyze`.
 3. Write atomic, testable, unambiguous requirements with IDs: `US-001`, `FR-001`, `BR-001`, `NFR-001`.
 4. Each item: priority, status, source, acceptance references (or clear placeholder for acceptance skill).
 5. No file names, class names, frameworks, cache keys, SQL migrations, task ordering, or technical implementation.
 6. Write `requirements.md` (Vietnamese body).
-7. Update manifest `status: specifying`. Do **not** approve the package.
+7. Return the manifest patch `status: specifying` (PM writes it). Do **not** approve the package.
 
 ## Output contract
 Follow REQUIREMENTS-template structure (Problem, Goals, Non-goals, Actors, Scenarios, FR/BR/NFR, Constraints, Assumptions, Edge Cases, Out of Scope, Open Questions, Summary table).
@@ -61,11 +62,12 @@ Follow REQUIREMENTS-template structure (Problem, Goals, Non-goals, Actors, Scena
 - No duplicates; priority + status present
 - Acceptance reference or explicit deferred placeholder
 
-## Manifest updates
+## Manifest updates (patch returned to PM)
+This skill does not write `manifest.yaml`; it returns this `manifest_patch`:
 ```yaml
 status: specifying
 ```
-On blockers, also set:
+On blockers, the patch also contains:
 ```yaml
 validation:
   status: pending

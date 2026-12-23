@@ -26,7 +26,8 @@
 - Migration tooling / resolver.
 - `/plan` alias.
 - Auto-create `docs/tasks/` qua installer.
-- Auto-approve / auto-deploy / auto-commit.
+- Auto-approve / auto-deploy.
+- Push hoặc merge tự động. Commit chỉ do `release-manager` tạo, local, theo contract § 5.10 và § 5.10.1 (xem "Commit và Git" bên dưới).
 - Phase 4 runtime (intentionally skipped).
 
 ## Greenfield decision
@@ -38,8 +39,8 @@ Xem ADR `docs/designs/ADR-000001-adopt-feature-local-spec-package.md` (Accepted)
 ```text
 docs/tasks/REQ-<NNNNNN>-<slug>/
   manifest.yaml
-  raw.md | discovery.md | analysis.md
-  requirements.md | design.md | tasks.md | acceptance.md | spec-review.md
+  raw.md | analysis.md | discovery.md (optional)
+  requirements.md | design.md | tasks.md | acceptance.md | spec-review.md (optional)
   decisions/ | reviews/ | qa/ | release/
 ```
 
@@ -49,7 +50,7 @@ Project-wide ADR: `docs/decisions/`. Global: `docs/misc/`, `docs/project_overvie
 
 - Formats: `REQ-<NNNNNN>-<slug>`, `ADR-<NNNNNN>-<slug>`; `manifest.id` = `REQ-<NNNNNN>`.
 - REQ and ADR are separate series.
-- Agent allocates by listing real path basenames under `docs/tasks/` (and ADR folders) then `next = max + 1` (none → `000001`). **No allocator script.**
+- Agent allocates by listing real path basenames under `docs/tasks/` (and ADR folders), **và** số REQ trong tên nhánh local và remote-tracking (`git for-each-ref refs/heads refs/remotes`, tên kết thúc bằng `/REQ-<NNNNNN>-<slug>`), rồi `next = max + 1` (none → `000001`). Lý do: package chỉ được commit trên nhánh REQ chưa merge không có trong working tree của nhánh base. Không phải repo Git thì chỉ dùng thư mục. **No allocator script.**
 - Never take numbers from illustrative text in `.agents/` / skills / contracts.
 - Tooling examples must use `REQ-000001-…` / `ADR-000001-…` only.
 
@@ -99,7 +100,18 @@ Output dưới `docs/tasks/…`. Dừng cho `APPROVED_SPEC_PACKAGE`.
 
 ## Execution skill architecture
 
-`project-manager` chọn task → `develop` (một task) → `review` (chỉ review đánh dấu task `done`) → lặp → `qa` (acceptance-driven, max 3 attempts) → `converge` → user review → `deploy` (riêng).
+`project-manager` chọn task → `develop` (một task) → `review` (reviewer chỉ trả `PASSED` hoặc `FAILED`) → `release-manager` commit local → PM ghi `Status: done` → lặp → `qa` (acceptance-driven, max 3 attempts) → `converge` → user review → commit kết thúc → `deploy` (riêng).
+
+Phân vai (contract § 5.10): chỉ PM ghi `manifest.yaml` và trường `Status` của task trong `tasks.md`; chỉ `release-manager` commit; không vai nào push hoặc merge. Persona subagent do `.agents/configs/subagents.json` phân công; mỗi skill PM có thể route (kể cả `spec`, gán cho `architect`) thuộc đúng một subagent.
+
+## Commit và Git (BR-005, contract § 5.10.1)
+
+- Sau khi triage tạo package và PM tạo manifest, `branch-guard` Phase A tạo hoặc chuyển sang nhánh REQ (`<feat|fix|refactor|imp|vendor>/REQ-<NNNNNN>-<slug>`) trước `grill-me` hoặc `analyze`, giữ nguyên mọi tệp package.
+- Commit mỗi task (Phase B): chỉ sau khi review `PASSED`, trên nhánh REQ, chỉ gồm Expected File Scope của task (liệt kê tệp theo nghĩa đen, không thư mục), tệp test đã ghi nhận và package của REQ khi package nằm trong repo và không bị gitignore. Tệp của người dùng không liên quan không bao giờ được đưa vào. Scope trống, có thư mục, có ký tự đại diện `*` hoặc `?`, hoặc có tệp trong scope bị gitignore → `COMMIT_BLOCKED`.
+- Package bị gitignore hoặc nằm ngoài repo không bao giờ bị ép thêm vào commit.
+- Commit kết thúc (Phase C): sau khi người dùng nghiệm thu và PM ghi các tệp package cuối, `release-manager` tạo một commit local chỉ chứa tệp package (`docs(<REQ-ID>): close spec package`). Hash không ghi vào manifest.
+- Không push, không merge: người dùng tự làm.
+- Hệ quả: `raw.md` và các tệp package khác được commit cùng code. Muốn tránh, gitignore package hoặc đặt `docs_root` ngoài repo (contract § 5.9).
 
 ## Review / QA / converge
 
@@ -128,7 +140,7 @@ Shared: `AGENTS.md`, `WORKFLOW.md`, `.agents/{templates,contracts,schemas}`.
 
 `npm run validate` gồm: schema, package layout, traceability, skills, templates, governance, adapter parity, build output, greenfield checks.
 
-CI: `.github/workflows/ci.yml` — build, test, validate (không `continue-on-error` trên critical).
+CI: `.github/workflows/ci.yml` — build, test, validate trên Node 18 và 20 (không `continue-on-error` trên critical). `npm run validate` còn gồm kiểm tra nhất quán chỉ dẫn (`validateInstructionConsistency`) và kiểm tra tài liệu (`validateDocumentation`: version, số lượng, release notes). Chi tiết: `docs/architecture/publish-npm.md`.
 
 ## Security boundaries
 

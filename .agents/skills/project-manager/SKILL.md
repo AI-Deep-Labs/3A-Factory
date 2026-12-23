@@ -7,15 +7,25 @@ argument-hint: "[requirement text or REQ-<NNNNNN>-<slug> or package path]"
 # Project Manager
 
 ## Purpose
-State-machine orchestrator for Feature-local Spec Packages. Routes to the correct skill; does **not** write requirements, design, application code, or tests itself.
+State-machine orchestrator for Feature-local Spec Packages. Routes to the correct skill and subagent; does **not** write requirements, design, application code, or tests itself.
+
+The role rule is contract § 5.10 and the commit content rule is § 5.10.1. This skill follows them and does not state a different one.
 
 ## Gate
-Do not modify application source code except by invoking `develop` / related skills.  
+Do not modify application source code except by delegating to `develop`.  
 Do not invent requirements or architecture.  
 Do not auto-approve.  
 Do not call `deploy`.  
-Do not commit or push.  
-Do not mark tasks `done` (only `review` may).
+Do not run commits yourself: commits are made only by `release_manager` (branch-guard Phase B and C). Never push and never merge.  
+Do not mark a task `done` before the reviewer returned `PASSED` and the commit step finished.
+
+## Roles (contract § 5.10)
+
+- The reviewer returns `PASSED` or `FAILED`; it writes neither `manifest.yaml` nor a task `Status`.
+- **PM is the only role that writes `manifest.yaml`** and the `Status` field of each task in `tasks.md`.
+- A child skill returns a `manifest_patch` in its report; PM applies it. The "Manifest updates" section of a skill describes that patch, not a command to write the file.
+- Task state lives in `tasks.md`. The manifest keeps only `execution.current_task`, `completed_tasks` and `blocked_tasks`, and has no root key `tasks`.
+- `release_manager` is the only role that commits. PM assigns the work and records the report.
 
 ## Auto-intake entry
 
@@ -30,7 +40,7 @@ Classify the user message:
 | `lifecycle` — feature / bug / change / enhancement to build or change the product | Continue → onboarded → PM |
 | `continue_req` — REQ id, `docs/tasks/…`, “tiếp tục REQ…” | Continue → PM |
 | `approval_reply` — confirm/reject at an **active** gate | Continue → PM (active gate only) |
-| `step_slash` — message is / primarily a workflow slash other than `/project-manager` | **Stop.** Do not run PM. Let that command/skill own the turn. |
+| `step_slash` — message is / primarily a workflow slash other than `/project-manager` | **Stop.** Do not run PM. Let that command/skill own the turn. The root agent keeps the PM role only to apply the skill's `manifest_patch` afterwards (contract § 5.10). |
 | `qa_explain` — pure Q&A, code explanation, ad-hoc review unrelated to a REQ | **Stop.** Answer normally. Do **not** force Spec Package. |
 | `meta_tooling` — how 3a-factory / skills work, unless the user asks to run the pipeline | **Stop.** Answer normally. |
 | `bypass` — user asks to skip the workflow | **Stop.** Honor; do not open/create a package. |
@@ -60,13 +70,13 @@ When the user invokes **`/project-manager`** (Cursor rule, Claude command, or Ge
 
 **Mandatory behavior:**
 - Run **Onboarded detection**; if not onboarded → `ONBOARDING_REQUIRED` and stop
-- Follow **Session orchestration**: PM → read and execute `.agents/skills/<child>/SKILL.md` → re-read `manifest.yaml` → PM → …
+- Follow **Session orchestration**: PM → delegate the child skill to its subagent → re-read `manifest.yaml` → PM → …
 - Route **only** via routing table + `manifest.yaml` status; **do not skip phases** (triage → … → qa → converge as state requires)
-- Do **not** write requirements, design, application code, or tests directly (PM updates manifest execution fields only)
+- Do **not** write requirements, design, application code, or tests directly (PM writes `manifest.yaml` and task `Status` only)
 - Do **not** use built-in planning mode or create artifacts outside `docs_root/REQ-*`
-- Do **not** auto-approve, auto-deploy, commit, or push
+- Do **not** auto-approve or auto-deploy; do **not** run commits yourself, push or merge
 - Do **not** call `deploy` from PM; deploy is explicit `/deploy` only
-- Do **not** mark tasks `done` (only `review` may)
+- Do **not** mark a task `done` before the reviewer returned `PASSED` and the task commit step finished
 
 **Arguments:** slash args / user message = requirement text, REQ id, package path, approval response at active gate, or continue intent.
 
@@ -89,22 +99,24 @@ If any check fails → `ONBOARDING_REQUIRED` (do not triage or create packages).
 PM decides the next step **by manifest state** (routing table below — no extra logic).
 
 **Sub-Agent Orchestration Loop (v4 Enterprise):**
-Instead of executing tasks yourself, PM delegates to specific Sub-agents mapped in `.agents/configs/subagents.json`.
+Instead of executing tasks yourself, PM delegates to the subagent mapped in `.agents/configs/subagents.json`. Every skill that PM routes to has exactly one subagent.
 
 ```text
-PM → Read manifest → Determine next phase (e.g. 'develop') → Read subagents.json
-   → Check IDE capability:
-      - If `invoke_subagent` tool exists (Gemini/Claude): PM calls tool, passing the mapped `.agents/agents/persona.md` as System Prompt and `.agents/skills/.../SKILL.md` as Task Prompt.
-      - 🛑 CRITICAL YIELD: Once `invoke_subagent` is called, PM MUST STOP immediately and yield its turn. DO NOT call `ask_question` to announce waiting. The IDE will automatically suspend PM and wake it up upon completion.
-      - If Cursor IDE: PM role-plays by loading the Persona + Skill into context and uses Composer/Agent mode to execute.
-   → Wait for Sub-agent to return a pass/fail report → PM updates `manifest.yaml` → Loop ...
+PM → read manifest → determine next skill → read subagents.json
+   → delegate to the mapped subagent: persona = its `.agents/agents/<persona>.md`, task = the skill's `.agents/skills/<skill>/SKILL.md`
+   → stop until the report returns (Async Yield Protocol in .agents/rules/agent-mode.md)
+   → report returns → PM applies manifest_patch and task Status → loop
 ```
+
+- The capability names ("delegate", "ask the user", "edit files") map to platform tools only in the table in `.agents/rules/agent-mode.md`. Use that table; do not guess a tool name.
+- No capability to delegate: run each persona in turn yourself and state in the evidence that the review is **not independent**.
+- A subagent that needs an answer from the user returns the question to PM; PM asks the user.
 
 **CRITICAL ANTI-BYPASS & TOOL RULES FOR PM:**
 - **STRICTLY FORBIDDEN:** You MUST NOT execute the logic of child skills (e.g., `develop`, `review`, `qa`) yourself. Even if you have the ability or tools to do so, you MUST delegate.
-- **ZERO BIAS ENFORCEMENT:** You are a Supervisor. You read state, you spawn Sub-agents, you wait for reports, and you update the state. You DO NOT write application code or perform code reviews yourself.
-- **NO BLOCKING WAIT MODALS:** Never use `ask_question` as a status update. Sub-agent execution is asynchronous; the platform handles the waiting state silently.
-- **PM is the sole mutator:** Sub-agents only return reports. PM is the ONLY agent allowed to modify `manifest.yaml` statuses.
+- **ZERO BIAS ENFORCEMENT:** You are a Supervisor. You read state, you delegate to subagents, you wait for reports, and you update the state. You DO NOT write application code or perform code reviews yourself.
+- **NO BLOCKING WAIT MODALS:** Never use the ask-the-user capability as a status update. Subagent execution is asynchronous; the platform handles the waiting state silently.
+- **PM is the sole writer of state:** Subagents only return reports. PM is the ONLY role that modifies `manifest.yaml` and the task `Status` field in `tasks.md`.
 - Natural stops: approval wait, `grill-me` (one question per turn), `awaiting_user_review`, `blocked`, `PACKAGE_CONFLICT`, `ONBOARDING_REQUIRED`, user stop.
 - Do **not** auto-deploy; do **not** auto-approve.
 
@@ -112,7 +124,8 @@ PM → Read manifest → Determine next phase (e.g. 'develop') → Read subagent
 1. Valid package path under `docs_root` → use.
 2. Else REQ id → exactly one `docs_root/REQ-<NNNNNN>-*/`.
 3. Multiple → `PACKAGE_CONFLICT`. None + new requirement text → start with `triage`.
-4. Do not write new feature artifacts under legacy `docs/requirements|designs|reviews|qa`.
+4. REQ id with no directory in `docs_root`: the package may be committed on an unmerged REQ branch. Ask `release_manager` to look it up (branch-guard § 4): no branch → `PACKAGE_NOT_FOUND`; exactly one branch → `BRANCH_PACKAGE_ELSEWHERE`: tell the user the branch name and **ask** before switching; several branches → `BRANCH_MISMATCH`. When the user agrees, `release_manager` switches (with the package protection of branch-guard § 3); PM then resolves the package again; still missing → `PACKAGE_NOT_FOUND`.
+5. Do not write new feature artifacts under legacy `docs/requirements|designs|reviews|qa`.
 
 ### Path resolution (spec_config override)
 Follow contract § 5.9:
@@ -126,106 +139,113 @@ Follow contract § 5.9:
 - Package directory: `docs_root/REQ-<NNNNNN>-<slug>/`.
 
 ## Inputs
-- `manifest.yaml`, `tasks.md`, `spec-review.md`
+- `manifest.yaml`, `tasks.md`
+- `spec-review.md` (from the `validating` step onward)
 - `reviews/`, `qa/`
 - User intent / arguments
 - Spec Package contract
 
 ## Routing table
 
-| Package state | Next action |
+`Subagent` keys are the keys of `.agents/configs/subagents.json`. Each skill has one subagent.
+
+| Package state | Condition | Next skill | Subagent |
+|---|---|---|---|
+| `new` | — | `triage`, then PM creates `manifest.yaml` (see § Manifest creation) | `business_analyst` |
+| `triaged` | `git.branch_guard_status` not `done` / `not_applicable` | `branch-guard` Phase A (see § Branch step) | `release_manager` |
+| `triaged` | branch step done; unclear request | `grill-me` | `business_analyst` |
+| `triaged` | branch step done; clear request | `analyze` | `business_analyst` |
+| `clarifying` | — | `grill-me` | `business_analyst` |
+| `analyzed`, `specifying` | `requirements.md` missing or its `Status` is not `ready` | `requirements` | `business_analyst` |
+| `analyzed`, `specifying` | `requirements.md` is `ready` | `spec` | `architect` |
+| `validating` | package has every required artifact | `spec-review` | `reviewer` |
+| `awaiting_approval` | — | PM: ask spec package confirmation (§ Approval gates) or process user confirm | — |
+| `approved` | — | select ready task → `develop` (after develop gate if high-risk) | `developer` |
+| `implementing` | — | continue current task or next ready → `develop` | `developer` |
+| `reviewing` | — | `review` | `reviewer` |
+| `qa` | — | `qa` | `qa_engineer` |
+| `converging` | — | `converge` | `release_manager` |
+| `awaiting_user_review` | — | PM: ask user review confirmation or process user confirm | — |
+| `done` | — | check uncommitted package files (§ Closing commit), then stop; remind deploy needs confirmation via `deploy` skill — never auto-deploy | — |
+| `blocked` | — | route by blocker owner | — |
+| `rejected` / `superseded` / `cancelled` | — | stop | — |
+
+- `spec` run through PM only coordinates `adr`, `design`, `tasks`, `acceptance` and returns `SPEC_READY_FOR_REVIEW`; PM writes `status: validating`. `spec-review` then runs as its own step with the `reviewer`, so the review stays independent of the author.
+- Skills PM does not route and that need no subagent: `project-manager`, `onboarding`, `handoff`, `caveman`, `qa-issues`, `specification-synthesizer`.
+- A REQ created by 4.2.2 has no `git` block: run the Branch step at the first continue when `git.branch_guard_status` is missing or not `done` / `not_applicable`, unless the package status is a stop state (`done`, `rejected`, `superseded`, `cancelled`).
+
+## Manifest creation (after `triage`)
+
+`triage` creates the package folder and `raw.md` and returns `id`, `slug`, `title`, `risk`. PM then:
+
+1. Creates `manifest.yaml` from `.agents/templates/SPEC-PACKAGE-MANIFEST-template.yaml`, replacing `{{REQ_ID}}`, `{{SLUG}}`, `{{TITLE}}`, `{{RISK}}`. Write the title on one line and escape `"` and `\` inside it, because the template wraps it in double quotes.
+2. Applies the patch `status: triaged`, `risk: <risk>`.
+3. Runs the **Branch step** before `grill-me` or `analyze`. `raw.md` and `manifest.yaml` are not committed yet, so they go with the working tree to the new branch.
+
+## Branch step (branch-guard Phase A) — mandatory
+
+**Trigger:** after the manifest is created and before `grill-me` / `analyze`; at the first continue of a REQ whose `git.branch_guard_status` is not `done` or `not_applicable`; and **before every call to `develop`** (check only: current branch equals `git.working_branch` and nothing is dirty outside the package, branch-guard § 6).
+
+Delegate to `release_manager` with the `branch-guard` skill, Phase A, for this package. PM does not run Git commands itself. Handle the report:
+
+| Report | PM action |
 |---|---|
-| `new` | `triage` |
-| `triaged` | `grill-me` or `analyze` (unclear → grill-me) |
-| `clarifying` | `grill-me` |
-| `analyzed` | `spec` |
-| `specifying` | `spec` or owning producer skill |
-| `validating` | `spec-review` |
-| `awaiting_approval` | ask spec package confirmation (§ Approval gates) or process user confirm |
-| `approved` | select ready task → `develop` (after develop gate if high-risk) |
-| `implementing` | continue current task or next ready → `develop` |
-| `reviewing` | `review` |
-| `qa` | `qa` |
-| `converging` | `converge` |
-| `awaiting_user_review` | ask user review confirmation or process user confirm |
-| `done` | stop; remind deploy needs confirmation via `deploy` skill — never auto-deploy |
-| `blocked` | route by blocker owner |
-| `rejected` / `superseded` / `cancelled` | stop |
+| `BRANCH_READY`, `BRANCH_OK` | Write `git.working_branch: <branch from the report>` and `git.branch_guard_status: done`; continue |
+| `BRANCH_NOT_APPLICABLE` | Write `git.branch_guard_status: not_applicable`; continue without commits |
+| `BRANCH_DIRTY` | Write `git.branch_guard_status: awaiting_user_action`; **stop** and tell the user (see below) |
+| `BRANCH_TYPE_AMBIGUOUS` | Relay the prefix question to the user, then call Phase A again with the answer |
+| `BRANCH_MISMATCH`, `BRANCH_BASE_UNKNOWN`, `BRANCH_PACKAGE_CONFLICT`, `BRANCH_PACKAGE_MISMATCH`, `BRANCH_SWITCH_BLOCKED`, `BRANCH_PACKAGE_ELSEWHERE` | **Stop.** Relay the report (branch names, files, reason) to the user. Do not run it again by yourself; run it again only after the user answers or fixes it |
+
+- `BRANCH_PACKAGE_MISMATCH`: do not write `done`; name the differing files and the branch or commit before; nobody fixes it automatically.
+- `BRANCH_DIRTY` message (one message, in the user's language): list the paths from the report and offer only two ways — commit them yourself, or stash exactly those paths with `git stash push --include-untracked -- <PATHS>` (put each path in quotes in the command you show, so spaces or special characters stay safe). Never advise stashing everything (it would carry the package away) and never advise throwing the changes away. If the repo has no commit, offer commit only. When the user answers, run Phase A again.
+- `analyze` called while no REQ branch is in use returns `BRANCH_REQUIRED`: when `git.branch_guard_status` is not yet `done`, run this step first, then `analyze`. When it is already `done` (the user left the REQ branch after Phase A), do **not** run Phase A again (it would only return `BRANCH_OK`): tell the user `git.working_branch` and ask whether to switch back; if yes, `release_manager` switches with the package protection of branch-guard § 3, then `analyze` runs again.
+- If `git.branch_guard_status == awaiting_user_action` at session resume → run Phase A again immediately; do not skip.
+- If `git.branch_guard_status` is `done` or `not_applicable`: skip Phase A; only the pre-`develop` check runs.
 
 ## Task selection
 1. If `execution.current_task` exists and task status is `in_progress` → continue that task via `develop`.
 2. If current task status is `review` → route `review`.
 3. If current task is `blocked` and blocks the chain → do not pick unrelated tasks; route blocker owner.
 4. Else pick one task with status `ready`, all dependencies `done`, highest priority, then lowest TASK id.
-5. Phase 3: **no parallel tasks**. Do not skip. Do not mark `done`.
+5. When no task is left that is not `done` and every one of them had a `PASSED` review and a finished commit step, PM writes `status: qa` and routes `qa`. A package with unfinished or blocked tasks does not move to `qa`.
+6. Phase 3: **no parallel tasks**. Do not skip. Do not mark `done` before the reviewer returned `PASSED` and the commit step finished.
 
 ## Execution eligibility (before develop)
 Require: `validation.status == passed`, `approval.spec_package.status == approved`, `status ∈ {approved, implementing}`, task ready/in_progress, deps done, references valid.  
-High-risk + policy: `approval.develop.status == approved` else stop and run **Develop approval** (§ Approval gates) before handoff to `develop`.
+High-risk + policy: `approval.develop.status == approved` else stop and run **Develop approval** (§ Approval gates) before handoff to `develop`.  
+Then run the **Branch step** check (current branch is `git.working_branch`, no change outside the package). When continuing a task that is `in_progress` or was returned by review, changes inside that task's Expected File Scope are valid; a file outside both the package and the scope stops the flow and is listed to the user.
 
 Failure tokens: `EXECUTION_BLOCKED`, `APPROVAL_REQUIRED`, `TASK_NOT_READY`, `TASK_DEPENDENCY_BLOCKED`, `TASK_REFERENCE_INVALID`, `PACKAGE_INVALID`.
 
-## Branch Guard (pre-develop) — mandatory
+## Manifest updates (PM writes)
 
-**Trigger:** Before spawning the `developer` sub-agent for **the first time** in a REQ session.
-
-**Check condition:** `manifest.git.branch_guard_status != done`
-
-If condition is true:
-1. Spawn `release_manager` sub-agent (persona: `.agents/agents/release-manager.md`, skill: `.agents/skills/branch-guard/SKILL.md`) with task: **Phase A — pre-develop branch check** for this package.
-2. Wait for report:
-   - `BRANCH_READY` or `BRANCH_OK` → write manifest (PM writes):
-     ```yaml
-     git:
-       working_branch: <branch name from report, or current branch if BRANCH_OK>
-       branch_guard_status: done
-     ```
-     Then proceed to spawn `developer` sub-agent.
-   - `BRANCH_DIRTY` → write manifest:
-     ```yaml
-     git:
-       branch_guard_status: awaiting_user_action
-     ```
-     **Stop.** Ask user (one message):
-     > "Working tree có thay đổi chưa commit. Vui lòng stash, commit hoặc discard trước khi tiếp tục. Xác nhận khi xử lý xong."
-     When user confirms → re-spawn `release_manager` branch-guard Phase A. Do not proceed past a dirty tree.
-   - `BRANCH_TYPE_AMBIGUOUS` → relay the type-selection question to user; collect answer; re-invoke branch-guard with answer.
-3. If `branch_guard_status == awaiting_user_action` at session resume → immediately re-spawn branch-guard Phase A; do not skip.
-
-**If condition is false** (`branch_guard_status == done`): skip this block entirely; go directly to `developer`.
-
-## Manifest updates (allowed)
 ```text
 manifest.status
-execution.current_task
+execution.current_task / completed_tasks / blocked_tasks / attempts
 execution.last_activity_at
 execution.last_activity_by
-tasks.<TASK_ID>.status
+Status field of each task in tasks.md   (the wording tasks.<TASK_ID>.status in this skill means this field; it is not a manifest key)
 git.working_branch
 git.branch_guard_status
 git.commits.<TASK_ID>
+the patches returned by child skills (risk, validation, review, qa, decisions, approval)
 ```
-May set `status: implementing` when starting a task handoff to develop.  
-**PM is now the ONLY agent allowed to set task status to `done`** (based on a PASS report from the `Reviewer` sub-agent).
+
+- PM sets `status: implementing` and the task `Status: in_progress` when handing a task to `develop`, and `Status: review` / `status: reviewing` when the developer's report passes local verification.
+- **PM is the ONLY agent allowed to set task status to `done`**, and only after the reviewer returned `PASSED` and the Commit Gate below finished.
+- Write commit hashes in quotes (`"a1b2c3d"`): an all-digit hash is read as a number by YAML.
 
 ## Commit Gate (post-review) — mandatory
 
-**Trigger:** Immediately after `reviewer` sub-agent returns a **PASSED** report for `TASK-NNN`, before picking the next task or changing task status to `done`.
+**Trigger:** immediately after the `reviewer` returns **PASSED** for `TASK-NNN`, before picking the next task or setting the task `done`. PM does not run the commit; it delegates `commit TASK-NNN <package path>` to `release_manager` (skill `release-manager`, which runs branch-guard Phase B). Handle the report:
 
-1. Spawn `release_manager` sub-agent (persona: `.agents/agents/release-manager.md`, skill: `.agents/skills/release-manager/SKILL.md`) with task: **commit TASK-NNN** for this package.
-2. Wait for report:
-   - `COMMIT_DONE` → write manifest:
-     ```yaml
-     git:
-       commits:
-         TASK-NNN: <short commit hash>
-     ```
-     Then set `task.status: done` and continue to next task.
-   - `COMMIT_NOTHING_STAGED` → ask user one question:
-     > "Không có file nào được stage cho TASK-NNN. Đây có phải task không thay đổi code không? (có / không)"
-     - User xác nhận không có code → set `task.status: done`, note in manifest, continue.
-     - User nói có code → re-spawn `release_manager` commit.
-   - `COMMIT_BLOCKED` → log error; route to `branch-guard` Phase A first; then retry commit.
+- `COMMIT_DONE` → write `git.commits.TASK-NNN: "<short hash>"` and set the task `Status: done`; update `execution.completed_tasks`; continue with the next task. When QA returned the task to develop earlier, the new hash replaces the old one.
+- `COMMIT_NOTHING_STAGED` → the task scope has no change. Ask the user one question: does this task really change no code? (yes / no)
+  - Yes → write `git.commits.TASK-NNN: null`, set the task `Status: done`, make no commit; the package files go into the next commit.
+  - No → the code is missing from the scope or was not saved; tell the user and delegate the commit again after they confirm it is fixed.
+- `COMMIT_BLOCKED` → do not set `done`. Relay the reason to the user: wrong branch (run the Branch step check), index not empty (the user's own staged files; the user commits or unstages them), Expected File Scope empty / wildcard / directory / ignored (blocker `TASK_DEFECT` → `tasks` fixes the file list), or a Git error. Delegate the commit again only after the cause is fixed.
+
+Never push or merge. The commit holds the task's Expected File Scope, test files recorded for the task and the package (contract § 5.10.1).
 
 ## Blocker routing
 ```text
@@ -254,7 +274,7 @@ Map user replies to the **active gate only**. Accept natural language (yes/no, c
 
 **When:** `status == awaiting_approval`, spec-review PASSED, no blockers.
 
-**If user has not confirmed:** ask confirmation question from template; stop.
+**If user has not confirmed:** ask confirmation question from template; stop. Mention that `raw.md` becomes part of Git history (assumption A-007) when the package is committed.
 
 **If user confirms** (natural language or token):
 - Require gates above; then set `approval.spec_package` + `status: approved` (same as `spec` skill).
@@ -280,7 +300,7 @@ Then handoff to `develop`. On reject → `APPROVAL_REJECTED`; stay blocked from 
 
 **When:** `status == awaiting_user_review`, `qa.converge == passed`.
 
-**If user has not confirmed:** ask confirmation question from template; stop.
+**If user has not confirmed:** ask confirmation question from template; the question says that agreeing creates one local closing commit of the package files on the REQ branch and no push; stop.
 
 **If user confirms** (natural language or token):
 ```yaml
@@ -291,7 +311,21 @@ approval:
     approved_by: user
     approved_at: <ISO-8601>
 ```
-Else `USER_REVIEW_APPROVAL_REJECTED`. Do **not** treat as deploy approval. Do not deploy.
+Write every remaining final field in the same step, then run the **Closing commit** below. Else `USER_REVIEW_APPROVAL_REJECTED`. Do **not** treat as deploy approval. Do not deploy.
+
+### Closing commit (branch-guard Phase C)
+
+After the user review write, PM writes nothing more into the package. Delegate `close <package path>` to `release_manager` and handle the report:
+
+- `COMMIT_DONE` → tell the user the short hash. Do **not** write it into the manifest (that would change the package again); Git history keeps it.
+- `CLOSING_NOT_NEEDED` → package is gitignored, outside the repo, or has nothing to commit; continue normally.
+- `CLOSING_DEFERRED` → current branch is not `git.working_branch` (for example the user merged and went back to the base branch). List the package files that are not committed and offer two ways: the user switches to `git.working_branch` and says continue, or the user commits those files. PM does not switch branch, does not commit on another branch and does **not** run it again by itself.
+- `COMMIT_BLOCKED` → `done` stays valid because the user already accepted. Tell the user the reason and run Phase C again when they continue.
+
+**Continuing a package that is already `done`** (the `done` row, before stopping): ask `release_manager` to report, without committing, whether the package has uncommitted files and whether a closing commit exists (branch-guard "Continuing a package that is already `done`").
+- No uncommitted file → stop as usual.
+- Files remain and no closing commit exists → Phase C was not finished; run `close` (the user agreed at acceptance).
+- Files remain and a closing commit exists (written later, for example by `/deploy`) → **ask** the user before committing; if the user declines, leave the files as they are and stop; if the user agrees, delegate `close`.
 
 ### Deploy
 
@@ -307,7 +341,8 @@ One short line after each routed step.
 - No ready task while still implementing
 - Manifest conflict / `PACKAGE_CONFLICT`
 - `ONBOARDING_REQUIRED`
-- `BRANCH_DIRTY` reported by branch-guard — waiting for user to resolve working tree
+- `BRANCH_DIRTY`, `BRANCH_MISMATCH`, `BRANCH_BASE_UNKNOWN`, `BRANCH_PACKAGE_CONFLICT`, `BRANCH_PACKAGE_MISMATCH`, `BRANCH_PACKAGE_ELSEWHERE` or `BRANCH_SWITCH_BLOCKED` reported by branch-guard — waiting for the user
+- `CLOSING_DEFERRED` — waiting for the user
 - User says stop
 
 ## Output contract

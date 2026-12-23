@@ -12,7 +12,7 @@ Produce package-local `design.md` — Technical Truth (HOW) with Design IDs and 
 ## Gate
 Do not modify application source code.  
 Do not implement feature code.  
-Only create or update Spec Package artifacts.  
+Only create or update Spec Package artifacts. Do not write `manifest.yaml` or the task `Status` field, do not commit, push or merge (contract § 5.10). Return a `manifest_patch` in the report; the project-manager (PM) writes it.  
 Do not invent business requirements.  
 Do not write execution task lists (`tasks.md` owns that).  
 Do not replace acceptance / requirements ownership.
@@ -52,8 +52,8 @@ Mandatory:
 4. Each important section references `FR/BR/NFR` and ADR ids when applicable.
 5. Include minimum file/module scope notes for later tasks — **not** ordered task execution.
 6. Write `design.md` (Vietnamese).
-7. If technical blockers remain → `Design Status: BLOCKED` + manifest blockers. Else `Design Status: READY_FOR_TASKS`.
-8. Keep manifest in `specifying` (or leave as-is if already specifying); do not approve.
+7. If technical blockers remain → `Design Status: BLOCKED` + blockers in the returned manifest patch. Else `Design Status: READY_FOR_TASKS`.
+8. Return no status change (the package stays `specifying`); do not approve.
 
 ## Output contract
 Minimum:
@@ -81,13 +81,13 @@ Minimum:
 
 Forbidden in design: task ordering, effort estimates, current execution state, new business requirements.
 
-## Manifest updates
-On blockers:
+## Manifest updates (patch returned to PM)
+This skill does not write `manifest.yaml`; on blockers it returns:
 ```yaml
 validation:
   blockers: ["DESIGN_BLOCKED: …"]
 ```
-Clear design-related blockers when `READY_FOR_TASKS`.
+When `READY_FOR_TASKS`, the patch clears design-related blockers.
 
 ## Failure states
 - `PACKAGE_NOT_FOUND` / `PACKAGE_CONFLICT`

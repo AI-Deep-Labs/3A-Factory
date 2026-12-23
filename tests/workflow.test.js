@@ -107,6 +107,85 @@ describe('workflow regression (static)', () => {
     assert.match(agentMode, /When these rules do NOT apply/);
   });
 
+  it('PM runs the branch step after triage and before develop, and delegates commits', () => {
+    const pm = skill('project-manager');
+    assert.match(pm, /## Branch step \(branch-guard Phase A\)/);
+    assert.match(pm, /before every call to `develop`/);
+    for (const token of [
+      'BRANCH_READY', 'BRANCH_OK', 'BRANCH_NOT_APPLICABLE', 'BRANCH_DIRTY', 'BRANCH_MISMATCH',
+      'BRANCH_BASE_UNKNOWN', 'BRANCH_PACKAGE_CONFLICT', 'BRANCH_PACKAGE_MISMATCH',
+      'BRANCH_SWITCH_BLOCKED', 'BRANCH_PACKAGE_ELSEWHERE', 'CLOSING_DEFERRED',
+      'CLOSING_NOT_NEEDED', 'COMMIT_DONE', 'COMMIT_NOTHING_STAGED', 'COMMIT_BLOCKED'
+    ]) {
+      assert.ok(pm.includes(token), 'project-manager missing ' + token);
+    }
+    assert.match(pm, /Do not run commits yourself/);
+    assert.match(pm, /only role that commits/);
+    assert.match(pm, /git stash push --include-untracked -- <PATHS>/);
+    assert.doesNotMatch(pm, /only `review` may/);
+    assert.doesNotMatch(pm, /Do not commit or push/);
+  });
+
+  it('PM routes spec to architect and spec-review to reviewer, one subagent per skill', () => {
+    const pm = skill('project-manager');
+    const cfg = JSON.parse(
+      fs.readFileSync(path.join(ROOT, '.agents/configs/subagents.json'), 'utf8')
+    );
+    const owners = {};
+    for (const [key, agent] of Object.entries(cfg)) {
+      for (const s of agent.mapped_skills) {
+        (owners[s] = owners[s] || []).push(key);
+      }
+    }
+    for (const [s, keys] of Object.entries(owners)) {
+      assert.equal(keys.length, 1, s + ' is mapped to ' + keys.join(', '));
+    }
+    assert.deepEqual(owners.spec, ['architect']);
+    assert.deepEqual(owners['spec-review'], ['reviewer']);
+    assert.match(pm, /\| `requirements` \| `business_analyst` \|/);
+    assert.match(pm, /\| `spec` \| `architect` \|/);
+    assert.match(pm, /\| `validating` \|.*\| `spec-review` \| `reviewer` \|/);
+    assert.match(skill('spec'), /SPEC_READY_FOR_REVIEW/);
+  });
+
+  it('project-manager command is a pointer that keeps the install markers', () => {
+    const cmd = fs.readFileSync(
+      path.join(ROOT, '.agents/commands/project-manager.md'),
+      'utf8'
+    );
+    assert.match(cmd, /MANDATORY PM MODE/);
+    assert.match(cmd, /Session orchestration/);
+    assert.match(cmd, /Slash invocation \(mandatory\)/);
+    assert.match(cmd, /\.agents\/skills\/project-manager\/SKILL\.md/);
+    assert.ok(cmd.split(/\r?\n/).length < 30, 'command must stay a short pointer');
+    assert.doesNotMatch(cmd, /only `review` may/);
+  });
+
+  it('triage allocates ids from branch names too and leaves the manifest to PM', () => {
+    const t = skill('triage');
+    assert.match(t, /`IDS`/);
+    assert.match(t, /branch name/i);
+    assert.match(t, /PM creates `manifest\.yaml`/);
+    assert.doesNotMatch(t, /feature\/REQ-<NNNNNN>/);
+  });
+
+  it('analyze returns BRANCH_REQUIRED and treats discovery as optional', () => {
+    const a = skill('analyze');
+    assert.match(a, /BRANCH_REQUIRED/);
+    assert.match(a, /Optional:\s*\n- `discovery\.md`/);
+    const mandatory = a.split('Optional:')[0].split('Mandatory:')[1];
+    assert.doesNotMatch(mandatory, /discovery\.md/);
+  });
+
+  it('PM handles BRANCH_REQUIRED on a done guard, moves to qa, and spec flow is labelled by mode', () => {
+    const pm = skill('project-manager');
+    assert.match(pm, /already `done`.*do \*\*not\*\* run Phase A again/s);
+    assert.match(pm, /PM writes `status: qa` and routes `qa`/);
+    const spec = skill('spec');
+    assert.match(spec, /→ requirements\s+\[direct mode only/);
+    assert.match(spec, /→ spec-review\s+\[direct mode only/);
+  });
+
   it('natural language approval gates', () => {
     const contract = fs.readFileSync(
       path.join(ROOT, '.agents/contracts/spec-package.md'),

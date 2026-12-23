@@ -2,10 +2,11 @@
 'use strict';
 
 const validators = require('./index');
-const { validateSchemaJson } = require('./validate-manifest');
+const { validateSchemaJson, validateAllManifests } = require('./validate-manifest');
 
 const suites = [
   ['manifest-schema', () => validateSchemaJson()],
+  ['manifests', () => validateAllManifests()],
   ['greenfield', () => validators.validateGreenfield()],
   ['skills', () => validators.validateSkillContracts()],
   ['templates', () => validators.validateTemplateReferences()],
@@ -13,7 +14,9 @@ const suites = [
   ['adapters', () => validators.validateAdapterParity()],
   ['build-output', () => validators.validateBuildOutput()],
   ['state-flow', () => validators.validateStateFlow()],
-  ['package-layout', () => validators.validatePackageLayout()]
+  ['package-layout', () => validators.validatePackageLayout()],
+  ['instruction-consistency', () => validators.validateInstructionConsistency()],
+  ['documentation', () => validators.validateDocumentation()]
 ];
 
 let failed = 0;
@@ -25,6 +28,7 @@ for (const [name, fn] of suites) {
     failed++;
     for (const d of r.details.slice(0, 20)) console.log(`  - ${d}`);
   }
+  for (const n of r.notes || []) console.log(`  note: ${n}`);
 }
 
 if (failed) {
