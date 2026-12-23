@@ -108,7 +108,7 @@ Template manifest khớp đúng mô tả "optional" mà contract đã có cho `d
 
 ### TASK-003 — Path resolution (spec_config override) cho deploy, grill-me, specification-synthesizer
 
-- Status: pending
+- Status: done
 - Priority: must
 - Owner: developer
 - Risk: medium

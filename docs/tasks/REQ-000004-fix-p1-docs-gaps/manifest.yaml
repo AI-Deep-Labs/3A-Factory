@@ -44,26 +44,28 @@ approval:
     approved_at: null
 
 execution:
-  current_task: TASK-003
+  current_task: TASK-004
   completed_tasks:
     - TASK-001
     - TASK-002
+    - TASK-003
   blocked_tasks: []
   attempts:
     TASK-001: 1
     TASK-002: 1
-    TASK-003: 0
+    TASK-003: 1
     TASK-004: 0
-  last_activity_at: "2026-12-23T10:30:00Z"
+  last_activity_at: "2026-12-23T11:00:00Z"
   last_activity_by: reviewer
 
 review:
   status: passed
-  current_task: TASK-002
+  current_task: TASK-003
   blockers: []
   warnings:
     - "TASK-001 MINOR: van ban thuc te dai hon van thiet ke goc (them ve 'never performed by this role'); PM da waive va dong bo lai design.md cho khop."
-  reviewed_at: "2026-12-23T10:30:00Z"
+    - "TASK-003 MINOR: van phong muc Path resolution khong dong nhat giua grill-me (bien docs_root) va deploy/specification-synthesizer (snippet goc design.md); hanh vi tuong duong, PM da waive."
+  reviewed_at: "2026-12-23T11:00:00Z"
 
 qa:
   unit_test: pending

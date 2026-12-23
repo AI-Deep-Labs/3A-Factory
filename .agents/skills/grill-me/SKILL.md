@@ -10,6 +10,17 @@ argument-hint: "[requirement or REQ-<NNNNNN>-<slug> or package path]"
 ## Purpose
 Resolve ambiguity through codebase-first exploration and one question per turn. Write package-local `discovery.md`.
 
+### Path resolution (spec_config override)
+Follow contract § 5.9:
+- Read `.agents/configs/spec_config.json`.
+- If file exists, JSON valid, and `override == true`:
+  - Validate `project` is non-empty string; if empty -> fail with `PROJECT_NOT_SET`.
+  - Validate `path` exists and is accessible; if invalid -> fail with `CONFIG_PATH_INVALID`.
+  - Resolve `docs_root = <path>/<project>/tasks/`.
+- Otherwise (missing file, JSON parse error, or `override == false`):
+  - Use default `docs_root = <repo_root>/docs/tasks/`.
+- Package directory: `docs_root/REQ-<NNNNNN>-<slug>/`.
+
 ## Gate
 Do not modify application source code.  
 Do not implement feature code.  
@@ -19,7 +30,7 @@ Do not write requirements, design, or acceptance as authoritative truth.
 
 ## Package resolution contract
 1. Valid package path from user/context → use it.
-2. Else REQ id → find exactly one `docs/tasks/REQ-<NNNNNN>-*/`.
+2. Else REQ id → find exactly one `docs_root/REQ-<NNNNNN>-*/`.
 3. One match → use. Multiple → `PACKAGE_CONFLICT`.
 4. None found → this skill does **not** invent a new REQ; stop with `PACKAGE_NOT_FOUND` and ask for `/triage` first (or create minimal package only if triage already implied the same id).
 5. Never write new artifacts to legacy `docs/requirements|designs|qa|reviews`.
