@@ -4,7 +4,7 @@ id: REQ-000003
 slug: fix-workflow-blockers
 title: Sửa các lỗi chặn luồng workflow (P0, v4.2.3)
 risk: high
-status: reviewing
+status: awaiting_user_review
 
 artifacts:
   raw: raw.md
@@ -33,16 +33,16 @@ approval:
     approved_by: user
     approved_at: "2026-12-23T03:55:00Z"
   user_review:
-    status: pending
-    approved_by: null
-    approved_at: null
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-23T08:00:00Z"
   deploy:
     status: pending
     approved_by: null
     approved_at: null
 
 execution:
-  current_task: TASK-009
+  current_task: null
   completed_tasks:
     - TASK-001
     - TASK-002
@@ -52,6 +52,7 @@ execution:
     - TASK-006
     - TASK-007
     - TASK-008
+    - TASK-009
   blocked_tasks: []
   attempts:
     TASK-001: 1
@@ -63,34 +64,35 @@ execution:
     TASK-007: 1
     TASK-008: 2
     TASK-009: 1
-  last_activity_at: "2026-12-23T06:41:57Z"
-  last_activity_by: developer
+  last_activity_at: "2026-12-23T07:08:45Z"
+  last_activity_by: qa_engineer
 
 review:
-  status: pending
+  status: passed
   current_task: TASK-009
   blockers: []
   warnings: []
-  reviewed_at: null
+  reviewed_at: "2026-12-23T07:45:00Z"
 
 qa:
-  unit_test: pending
-  system_test: pending
-  uat: pending
-  converge: pending
-  attempts: 0
+  unit_test: passed
+  system_test: blocked   # ST-005 (Node 18 that) BLOCKED; khong chan hoi tu theo VQ-001
+  uat: blocked           # UAT-001 (phien agent that) BLOCKED; khong chan hoi tu theo VQ-002
+  converge: passed
+  attempts: 1
   blockers: []
-  last_run_at: null
+  last_run_at: "2026-12-23T07:08:45Z"
 
 git:
   working_branch: fix/REQ-000003-fix-workflow-blockers          # feature branch name; set by branch-guard Phase A
   branch_guard_status: done  # pending | awaiting_user_action | done
   commits:
-    TASK-001: 1117195
-    TASK-002: a4502ce
-    TASK-003: 28a8b54
-    TASK-004: ee7cc2d
-    TASK-005: 199a1a2
-    TASK-006: b9b9ea8
-    TASK-007: 7ed6b39
-    TASK-008: 514ebbf
+    TASK-001: "1117195"
+    TASK-002: "a4502ce"
+    TASK-003: "28a8b54"
+    TASK-004: "ee7cc2d"
+    TASK-005: "199a1a2"
+    TASK-006: "b9b9ea8"
+    TASK-007: "7ed6b39"
+    TASK-008: "514ebbf"
+    TASK-009: "3ee41a5"

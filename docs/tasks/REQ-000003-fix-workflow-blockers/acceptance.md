@@ -58,6 +58,8 @@ And thay đổi ngoài package được báo trước mọi lệnh chuyển nhá
 And khi đang ở nhánh khác hoặc detached HEAD, luồng dừng và hỏi
 And khi Git từ chối chuyển nhánh, tệp giữ nguyên và luồng dừng
 
+> Ghi chú hội tụ (2026-12-23): "khi đang ở nhánh khác... luồng dừng và hỏi" áp dụng cho ca chưa có nhánh REQ (bảng quyết định `branch-guard/SKILL.md`, hàng 9; design DES-FLOW-001). Khi nhánh REQ đã có sẵn ở local hoặc remote (hàng 5, 6), branch-guard chuyển thẳng sang nhánh đó mà không hỏi lại ở hàng 9 — dữ liệu vẫn được bảo vệ bằng `DIRTY`, `GUARD`, `--no-overwrite-ignore` trước mọi lệnh đổi HEAD (xem QA O-1 trong `qa/qa-summary.md`, mục D). Đây là ghi chú làm rõ hành vi đã triển khai và đã PASSED ở review/QA, không đổi behavior hay yêu cầu.
+
 Given package đã commit ở HEAD
 When nhánh REQ có sẵn chưa có package, hoặc người dùng chọn tạo từ base không chứa package, hoặc nhánh đích có cùng tệp với nội dung khác
 Then luồng dừng trước khi chuyển với `BRANCH_PACKAGE_CONFLICT` và HEAD không đổi

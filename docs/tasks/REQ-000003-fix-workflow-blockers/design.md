@@ -396,6 +396,22 @@ Không có câu hỏi blocking.
 - Lý do: review TASK-002 (MAJOR-1) cho thấy tài liệu Antigravity không nhất quán về tên tool sửa tệp.
 - Người dùng đã đồng ý đây là thay đổi không trọng yếu; không đổi requirement, phạm vi hay task.
 
+### 2026-12-23 — Hội tụ sau triển khai TASK-003 (DES-FLOW-001 / DES-FLOW-002 / DES-FLOW-003)
+
+Năm điểm lệch giữa design và triển khai thực tế của branch-guard, được developer nêu ở TASK-003 (xem `reviews/TASK-003-implementation.md`, mục "Điểm lệch so với design") và PM ghi nhận theo khuyến nghị MINOR-3 của `reviews/TASK-003-code-review.md`. Không điểm nào đổi hành vi được duyệt (bảo vệ package, không push/merge/hủy thay đổi); chỉ là chi tiết thực thi mà design mô tả bằng văn bản chứ chưa liệt kê thành dòng lệnh riêng:
+
+- (a) Khối lệnh `setup` trong `branch-guard/SKILL.md` thêm hai dòng ngoài danh sách gốc của design: `HASH: git hash-object --path=<FILE> <FILE>` (design đã mô tả việc so hash để bảo vệ package bằng văn bản, nay đưa thành dòng lệnh để test trích và chạy được) và `CREATE_UNBORN: git switch --no-overwrite-ignore --no-track -c <BRANCH>` (vì `git switch -c <b> HEAD` báo lỗi `invalid reference: HEAD` trên repo chưa có commit nào — design dòng 4 chỉ nói "tạo nhánh, không có `<START>`" mà chưa tách lệnh riêng cho ca repo unborn).
+- (b) Khối lệnh `commit` thêm `CURRENT`, `BORN` (dùng để kiểm điều kiện chung và chọn nhánh `UNSTAGE_UNBORN`) và `SHORT: git rev-parse --short HEAD` (lấy hash ngắn để báo cáo cho người dùng).
+- (c) Commit đóng gói chạy sau khi đã có commit kết thúc trước đó (ví dụ phát sinh từ deploy, tệp package được ghi thêm) dùng message `docs(<REQ-ID>): update spec package` thay vì `docs(<REQ-ID>): close spec package`, để không trùng dấu hiệu mà bước `CLOSED` của Phase C tìm khi xác định package đã đóng hay chưa. Design chưa nêu message riêng cho ca này.
+- (d) Thứ tự kiểm trong Phase C được làm rõ hơn design: `CHANGED` rỗng → `CLOSING_NOT_NEEDED` trước; sai nhánh → `CLOSING_DEFERRED`; index không trống → `COMMIT_BLOCKED` sau cùng. Design mô tả các điều kiện này ở mức chung ("điều kiện chung → `COMMIT_BLOCKED`"; riêng dòng 6 → `CLOSING_DEFERRED`) mà chưa cố định thứ tự kiểm.
+- (e) `BRANCH_BASE_UNKNOWN` được trả ngay khi không xác định được base — kể cả khi agent đang ở một nhánh khác — trước khi hỏi theo hàng 9 của bảng quyết định (vì hàng 9 cần biết base để đưa ra lựa chọn cho người dùng).
+
+Người dùng đồng ý đây là các ghi chú không trọng yếu, chỉ phản ánh chi tiết thực thi đã có evidence PASSED ở review TASK-003 (lần 2); không đổi requirement, phạm vi hay task nào.
+
+### 2026-12-23 — Hội tụ sau triển khai TASK-009 (ngoại lệ tệp test ngoài scope)
+
+`tests/publish-workflow.test.js` được developer thêm vào Expected File Scope của TASK-009 trong `tasks.md` như một ngoại lệ tệp test, theo đúng cơ chế mà contract § 5.10.1 cho phép ("the reviewer checks the reason"): tệp này cần sửa để khóa danh sách chín tệp của script `test` thành mười tệp, cho `tests/documentation.test.js` (tệp test chính của TASK-009) chạy được trong `npm test`, CI và publish. Review TASK-009 đã xác nhận PASSED với ngoại lệ này; không có thay đổi hành vi nào ngoài việc đăng ký thêm một tệp test vào danh sách chạy test.
+
 ## Design Status
 
 READY_FOR_TASKS

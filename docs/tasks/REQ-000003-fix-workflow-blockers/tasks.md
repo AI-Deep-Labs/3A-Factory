@@ -603,7 +603,7 @@ Lỗi validate dừng phát hành; CI chạy trên Node 18 và 20.
 
 ### TASK-009 — Tài liệu, version 4.2.3 và release notes
 
-- Status: review
+- Status: done
 - Priority: should
 - Owner: developer
 - Risk: low
@@ -698,3 +698,12 @@ Tài liệu và metadata khớp với sản phẩm 4.2.3.
 | TASK-007 | ready | TASK-005 | FR-008, FR-009, FR-010, BR-001, FR-006 | AC-008, AC-009, AC-010, AC-012, UT-006, AC-006 |
 | TASK-008 | ready | TASK-001 | BR-004, NFR-003 | AC-015, AC-018, UT-007 |
 | TASK-009 | ready | TASK-006, TASK-007, TASK-008 | FR-011, FR-008, FR-009, NFR-001, BR-005 | AC-011, AC-008, AC-009, UT-008, AC-019 |
+
+## Ghi chú hội tụ (2026-12-23)
+
+Ghi nhận sau khi cả 9 task đã `done`, review `PASSED` và QA attempt 1 không có mục FAILED (xem `qa/qa-summary.md`, `qa/converge-report.md`). Đây là ghi chú đối chiếu, không đổi `Status` của task nào (trường này chỉ project-manager ghi):
+
+- **TASK-003** — 5 điểm lệch thực thi so với design (khối lệnh `HASH`/`CREATE_UNBORN` ở setup; `CURRENT`/`BORN`/`SHORT` ở commit; message `docs(<REQ-ID>): update spec package` cho commit đóng gói sau cùng; thứ tự kiểm Phase C; `BRANCH_BASE_UNKNOWN` trả trước câu hỏi hàng 9) đã được ghi chi tiết tại `design.md`, mục "Thay đổi sau duyệt" (2026-12-23). Không đổi hành vi được duyệt.
+- **TASK-009** — `tests/publish-workflow.test.js` đã được thêm vào Expected File Scope ở trên như ngoại lệ tệp test hợp lệ theo contract § 5.10.1 (lý do nêu trong dòng Expected File Scope và trong `design.md` mục "Thay đổi sau duyệt"); review TASK-009 xác nhận PASSED với ngoại lệ này.
+- **MINOR đã được PM miễn trừ (waived), không phải lỗi còn mở** — xem chi tiết từng mục trong `reviews/TASK-00N-code-review.md` tương ứng, tổng hợp tại `qa/qa-summary.md` mục B: TASK-002 (ghi chú nhóm tên tool Antigravity), TASK-003 (4 MINOR: trích dẫn `<MESSAGE_FILE>`, xóa tệp message là chỉ dẫn văn bản, 5 điểm lệch đã ghi ở trên, harness test viết lại bảng quyết định), TASK-005 (F-01 đã giải quyết, khuyến nghị không chặn cho contract § 5.4), TASK-007 (giới hạn phát hiện tĩnh đã công bố), TASK-008 (thông báo lỗi của quy tắc đóng băng chưa nêu lý do), TASK-009 (2 MINOR tùy chọn trước phát hành). TASK-001, TASK-004, TASK-006: không có MINOR.
+- **QA observation O-1..O-4** (không FAILED) — xem `qa/qa-summary.md` mục D; O-1 đã được làm rõ tại `acceptance.md` (AC-003); O-2, O-3, O-4 là tồn đọng/ghi chú ngoài phạm vi task hiện có, không chặn converge.
