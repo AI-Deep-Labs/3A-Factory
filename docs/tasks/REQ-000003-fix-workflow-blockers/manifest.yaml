@@ -42,17 +42,19 @@ approval:
     approved_at: null
 
 execution:
-  current_task: TASK-001
-  completed_tasks: []
+  current_task: TASK-002
+  completed_tasks:
+    - TASK-001
   blocked_tasks: []
   attempts:
     TASK-001: 1
-  last_activity_at: "2026-12-23T04:00:46Z"
+    TASK-002: 2
+  last_activity_at: "2026-12-23T04:10:43Z"
   last_activity_by: developer
 
 review:
   status: pending
-  current_task: TASK-001
+  current_task: TASK-002
   blockers: []
   warnings: []
   reviewed_at: null
@@ -69,4 +71,5 @@ qa:
 git:
   working_branch: fix/REQ-000003-fix-workflow-blockers          # feature branch name; set by branch-guard Phase A
   branch_guard_status: done  # pending | awaiting_user_action | done
-  commits: {}                   # map of TASK-NNN → short commit hash (set after each review PASSED)
+  commits:
+    TASK-001: 1117195                   # map of TASK-NNN → short commit hash (set after each review PASSED)

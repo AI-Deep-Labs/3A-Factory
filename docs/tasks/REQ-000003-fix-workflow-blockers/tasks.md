@@ -29,7 +29,7 @@ TASK-006 → TASK-009
 
 ### TASK-001 — Schema, artifact và validator manifest
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: developer
 - Risk: high
@@ -113,7 +113,7 @@ Manifest hợp lệ được chấp nhận và manifest sai bị từ chối the
 
 ### TASK-002 — Luật phân vai và bảng tool chung
 
-- Status: ready
+- Status: review
 - Priority: must
 - Owner: developer
 - Risk: medium
@@ -164,6 +164,7 @@ Contract, rule và file ngữ cảnh nêu một luật phân vai và mô tả to
 - Giữ các chuỗi mà validator governance hiện có đang yêu cầu.
 - Sửa định dạng nhánh trong `AGENTS.md` cho khớp branch-guard.
 - Contract § 5.10 nêu nội dung commit theo BR-005 và luật ghi thêm tệp test vào scope.
+- Bảng tool trong `agent-mode.md`: ô "Sửa tệp" của Antigravity ghi cả `edit_file`, `write_file` (tài liệu hooks) và `replace_file_content`, `write_to_file` (tài liệu CLI), vì tài liệu Antigravity không nhất quán (DES-API-001).
 - Phần cấp id trong `AGENTS.md`, contract § 5.1 và contract § 5.9.3 tính thêm số REQ từ tên nhánh local và remote-tracking (DES-FLOW-001).
 
 #### Verification
@@ -531,6 +532,7 @@ Validate phát hiện các mẫu mâu thuẫn đã biết và lỗi phân công 
 - Test đưa vào từng mẫu sai và xác nhận bị bắt.
 - Nếu validator phát hiện sót ở tệp chỉ dẫn, trả `TASK_SCOPE_CHANGE_REQUIRED`.
 - So khớp tên tool đúng hai nhóm trong DES-TEST-002; có ca không báo nhầm cho "**Agent**" và "Write `raw.md`".
+- Hàng "Sửa tệp" của bảng trong `agent-mode.md` phải khớp DES-API-001: Antigravity ghi cả `edit_file`, `write_file` (tài liệu hooks) và `replace_file_content`, `write_to_file` (tài liệu CLI); bốn tên này bị bắt ở mọi chỗ ngoài ô đó.
 
 #### Verification
 

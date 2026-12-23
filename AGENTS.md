@@ -96,7 +96,7 @@ If any marker is missing → `ONBOARDING_REQUIRED` → read `.agents/skills/onbo
 1. Read `.agents/rules/agent-mode.md` (applicable — see that file’s scope)
 2. Read and execute `.agents/skills/project-manager/SKILL.md` with the user message as input
 3. PM selects the child skill per routing table + `manifest.yaml`
-4. **CRITICAL AGENT OVERRIDE: PM MUST NEVER EXECUTE CHILD SKILLS DIRECTLY.** The PM must spawn an isolated sub-agent (via `invoke_subagent` or Cursor Composer) to execute the task. DO NOT act as the developer, reviewer, or QA yourself.
+4. **CRITICAL AGENT OVERRIDE: PM MUST NEVER EXECUTE CHILD SKILLS DIRECTLY.** The PM must delegate each child skill to an isolated subagent using the platform's delegation capability (tool names: `.agents/rules/agent-mode.md`). DO NOT act as the developer, reviewer, or QA yourself.
 5. After each child skill returns a report, **return to PM** until a PM stop condition.
 6. Slash commands remain available as manual overrides.
 
@@ -118,8 +118,8 @@ Invoking **`/project-manager`** binds **Project Manager mode** for the session: 
 ## Tool-Level Hard Invariants
 
 **STRICT PROHIBITION ON DIRECT CODING BY THE ROOT AGENT:**
-1. The **Main/Root Agent** is STRICTLY FORBIDDEN from using `write_to_file`, `replace_file_content`, or shell commands to modify application source code (e.g., `Libraries/`, `Presentation/`, `Plugins/`).
-2. The Root Agent may ONLY read files, create markdown documentation (`docs/tasks/REQ-*`), and spawn sub-agents (`invoke_subagent`).
+1. The **Main/Root Agent** is STRICTLY FORBIDDEN from using any file-edit capability or shell commands to modify application source code (e.g., `Libraries/`, `Presentation/`, `Plugins/`).
+2. The Root Agent may ONLY read files, create markdown documentation (`docs/tasks/REQ-*`), and delegate to subagents.
 3. ALL application code modifications MUST be executed by the `developer` sub-agent, and ONLY after the `APPROVED_SPEC_PACKAGE` gate is passed.
 
 ## Hard gates
@@ -130,7 +130,7 @@ When the turn is lifecycle / continue-REQ / approval / `/project-manager` / alre
 1. No application coding from a raw requirement.
 2. Develop only when `validation.status == passed` and spec package approval is recorded (plus develop approval when high-risk policy requires it).
 3. Develop follows `tasks.md` / `execution.current_task` and referenced design/acceptance.
-4. Only `review` may mark a task `done`.
+4. Roles (contract § 5.10): the reviewer returns `PASSED` or `FAILED`; only the project-manager writes `manifest.yaml` and the task `Status` in `tasks.md` (marking `done` after `PASSED`); only release-manager commits; nobody pushes or merges.
 5. QA is acceptance-driven with max **3** auto-fix attempts.
 6. Converge does not mark `done`; user confirms user review (natural language or token).
 7. Deploy requires explicit command + deploy confirmation (natural language or token).
@@ -166,7 +166,7 @@ When the turn is lifecycle / continue-REQ / approval / `/project-manager` / alre
 ```text
 Full id:     REQ-<NNNNNN>-<slug>     /  ADR-<NNNNNN>-<slug>
 Folder:      docs/tasks/REQ-<NNNNNN>-<slug>/
-Branch:      feature/REQ-<NNNNNN>-<slug>
+Branch:      <feat|fix|refactor|imp|vendor>/REQ-<NNNNNN>-<slug>
 manifest.id: REQ-<NNNNNN>            (digits only after prefix; no slug)
 ```
 
@@ -178,7 +178,8 @@ manifest.id: REQ-<NNNNNN>            (digits only after prefix; no slug)
 ### How the agent allocates
 
 1. List **directory names** under `docs/tasks/` matching `REQ-*` (and, if present, legacy `.specs/REQ-*` / `docs/requirements/REQ-*` / `docs/designs/REQ-*` basenames).
-2. Parse the numeric part after `REQ-`. Compute `next = max + 1`. If none exist → **`000001`**.
-3. For ADR: list `ADR-*.md` under `docs/decisions/` and `docs/tasks/*/decisions/` (plus legacy `docs/designs/ADR-*.md` if present); same `next = max + 1` rule on the **ADR** series only.
+2. In a Git repo, also list **branch names**: run `git for-each-ref "--format=%(refname)" refs/heads refs/remotes` (no `fetch` needed) and take names ending in `/REQ-<NNNNNN>-<slug>`. A package committed only on an unmerged REQ branch is not in the base working tree, so the directory list alone would reuse its number. Not a Git repo → directories only.
+3. Parse the numeric part after `REQ-` from **both** lists. Compute `next = max + 1`. If none exist → **`000001`**.
+4. For ADR: list `ADR-*.md` under `docs/decisions/` and `docs/tasks/*/decisions/` (plus legacy `docs/designs/ADR-*.md` if present); same `next = max + 1` rule on the **ADR** series only.
 
 **Never** take numbers from `.agents/`, skills, contracts, templates, README, or markdown body text. Illustrative examples in tooling always use `REQ-000001-…` / `ADR-000001-…` and are **not** real allocations. Do not rename existing ids.

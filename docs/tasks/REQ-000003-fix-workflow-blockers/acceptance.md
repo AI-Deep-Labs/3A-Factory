@@ -143,6 +143,7 @@ And câu nào trong command nói về phân vai cũng theo luật này
 Given toàn bộ chỉ dẫn được phát hành
 When validator tìm tên tool riêng của nền tảng
 Then theo hai nhóm so khớp ở DES-TEST-002, các tên đó chỉ xuất hiện trong bảng của `agent-mode.md`, đúng cột nền tảng
+And ô "Sửa tệp" của Antigravity chấp nhận cả `edit_file`, `write_file` và `replace_file_content`, `write_to_file`; các tên này ngoài bảng vẫn bị bắt
 ```
 
 ### AC-010 — Skill có subagent phụ trách

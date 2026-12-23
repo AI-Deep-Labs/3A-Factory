@@ -116,9 +116,10 @@
 |---|---|---|---|
 | Ủy quyền | `Agent` | `invoke_subagent` | dùng cơ chế subagent sẵn có của nền tảng |
 | Hỏi người dùng | `AskUserQuestion` | `ask_question` | hỏi trong chat hoặc tool sẵn có |
-| Sửa tệp | `Edit`, `Write` | `replace_file_content` | tool sửa tệp sẵn có |
+| Sửa tệp | `Edit`, `Write` | `edit_file`, `write_file` (tài liệu hooks) hoặc `replace_file_content`, `write_to_file` (tài liệu CLI) | tool sửa tệp sẵn có |
 
-- Cột cuối không ghi tên vì chưa có nguồn chính thức xác nhận đủ. `write_to_file` bị bỏ vì không xác nhận được.
+- Cột cuối không ghi tên vì chưa có nguồn chính thức xác nhận đủ.
+- Ô "Sửa tệp" của Antigravity ghi cả hai họ tên vì tài liệu của Antigravity không nhất quán: tài liệu hooks liệt kê `read_file`, `write_file`, `edit_file`; tài liệu CLI modes và blog custom agents vẫn dùng `write_to_file`, `replace_file_content`; không trang nào nói tên cũ đã bị bỏ.
 - Không có năng lực ủy quyền: agent chạy tuần tự từng persona và ghi rõ trong evidence là review không độc lập.
 - Subagent cần hỏi người dùng thì trả câu hỏi cho PM; PM hỏi.
 - `CLAUDE.md`, `GEMINI.md`, `AGENTS.md` và PM skill dùng cách nói theo năng lực, trỏ tới bảng này.
@@ -331,7 +332,7 @@ Installer báo `preservedFiles`. Branch-guard báo nhánh, base, `START` và lý
 - Validator mới `validateInstructionConsistency` quét `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` và `.agents/**`:
   - Danh sách câu bị cấm, ví dụ "only `review` may mark done", "Review alone marks tasks".
   - Tên tool riêng của nền tảng chỉ được xuất hiện trong bảng của `agent-mode.md`, giữa marker `<!-- platform-tools:start -->` và `<!-- platform-tools:end -->`; nội dung bảng phải khớp đúng các hàng ở DES-API-001. Hai nhóm so khớp, phân biệt hoa thường:
-    - Tên đặc trưng, bắt theo ranh giới từ ở mọi chỗ: `invoke_subagent`, `ask_question`, `replace_file_content`, `write_to_file`, `AskUserQuestion`.
+    - Tên đặc trưng, bắt theo ranh giới từ ở mọi chỗ: `invoke_subagent`, `ask_question`, `edit_file`, `write_file`, `replace_file_content`, `write_to_file`, `AskUserQuestion`. Cả bốn tên sửa tệp của Antigravity chỉ được xuất hiện trong ô "Sửa tệp" của bảng; ngoài bảng vẫn bị cấm.
     - Từ thông dụng, chỉ bắt khi cả cụm trong backtick đúng bằng từ đó: `Agent`, `Edit`, `Write`.
   - `discovery.md` không nằm trong danh sách "Mandatory" của skill nào.
   - `discard`, `reset --hard`, `git clean`, `git add -A` chỉ được xuất hiện trong dòng cấm có `Never` hoặc `Do not`.
@@ -388,6 +389,12 @@ Installer báo `preservedFiles`. Branch-guard báo nhánh, base, `START` và lý
 ## Open Technical Questions
 
 Không có câu hỏi blocking.
+
+## Thay đổi sau duyệt
+
+- 2026-12-23 — DES-API-001 và DES-TEST-002: ô "Sửa tệp" của Antigravity ghi cả `edit_file`, `write_file` (tài liệu hooks) và `replace_file_content`, `write_to_file` (tài liệu CLI); nhóm tên đặc trưng của validator thêm `edit_file`, `write_file`.
+- Lý do: review TASK-002 (MAJOR-1) cho thấy tài liệu Antigravity không nhất quán về tên tool sửa tệp.
+- Người dùng đã đồng ý đây là thay đổi không trọng yếu; không đổi requirement, phạm vi hay task.
 
 ## Design Status
 
