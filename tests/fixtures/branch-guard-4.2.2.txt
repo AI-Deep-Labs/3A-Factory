@@ -1,0 +1,11 @@
+# Git command sequences of .agents/skills/branch-guard/SKILL.md as released in 4.2.2 (commit a0e666a).
+# Used by tests/branch-guard.test.js to show that the old sequences lose or block the Spec Package.
+# Format: NAME: command (placeholders in angle brackets).
+PHASE_A_STATUS: git status --short
+PHASE_A_FETCH: git fetch origin
+PHASE_A_BASE: git checkout origin/main
+PHASE_A_CREATE: git checkout -b <BRANCH>
+PHASE_B_ADD: git add <PATHS>
+PHASE_B_ADD_FALLBACK: git add -A
+PHASE_B_STAGED: git diff --cached --stat
+PHASE_B_COMMIT: git commit -m "<MESSAGE>"

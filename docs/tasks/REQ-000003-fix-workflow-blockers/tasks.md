@@ -113,7 +113,7 @@ Manifest hợp lệ được chấp nhận và manifest sai bị từ chối the
 
 ### TASK-002 — Luật phân vai và bảng tool chung
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: developer
 - Risk: medium
