@@ -15,7 +15,8 @@ const suites = [
   ['build-output', () => validators.validateBuildOutput()],
   ['state-flow', () => validators.validateStateFlow()],
   ['package-layout', () => validators.validatePackageLayout()],
-  ['instruction-consistency', () => validators.validateInstructionConsistency()]
+  ['instruction-consistency', () => validators.validateInstructionConsistency()],
+  ['documentation', () => validators.validateDocumentation()]
 ];
 
 let failed = 0;

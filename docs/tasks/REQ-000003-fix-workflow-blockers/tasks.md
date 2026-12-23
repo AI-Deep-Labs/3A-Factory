@@ -547,7 +547,7 @@ Validate phát hiện các mẫu mâu thuẫn đã biết và lỗi phân công 
 
 ### TASK-008 — Chặn publish và kiểm tra Node 18
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: developer
 - Risk: medium
@@ -603,7 +603,7 @@ Lỗi validate dừng phát hành; CI chạy trên Node 18 và 20.
 
 ### TASK-009 — Tài liệu, version 4.2.3 và release notes
 
-- Status: ready
+- Status: review
 - Priority: should
 - Owner: developer
 - Risk: low
@@ -661,6 +661,7 @@ Tài liệu và metadata khớp với sản phẩm 4.2.3.
 - `scripts/validation/validate-all.js`
 - `tests/documentation.test.js`
 - `docs/approvals.md`
+- `tests/publish-workflow.test.js` (tệp test ngoài scope, theo contract § 5.10.1: khóa danh sách chín tệp của script `test`; phải cập nhật thành mười tệp để `tests/documentation.test.js` chạy trong `npm test`, CI và publish)
 
 #### Implementation Notes
 

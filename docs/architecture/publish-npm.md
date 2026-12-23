@@ -13,7 +13,7 @@ graph TD
     Start([1. Push / Merge to main]) --> Checkout[2. Checkout Source Code]
     Checkout --> SetupNode[3. Setup Node.js v20]
     SetupNode --> InstallDeps[4. Install Dependencies]
-    InstallDeps --> QualityGates[5. Quality Gates <br/> lint/test/build nếu có]
+    InstallDeps --> QualityGates[5. Quality Gates <br/> build, lint nếu có, test, validate]
     QualityGates --> ValidateMetadata[6. Validate Metadata & Entry Points]
     ValidateMetadata --> PackDryRun[7. Pack Dry-Run & Sensitive Scan]
     PackDryRun --> CheckVersion[8. Kiểm tra phiên bản trên npm Registry]
@@ -36,7 +36,7 @@ graph TD
 ### Bước 1 $\rightarrow$ 5: Khởi tạo và Chuẩn bị
 * **Checkout & Setup Node.js**: Hệ thống sử dụng runner `ubuntu-latest`, thiết lập môi trường Node.js v20 và trỏ registry mặc định tới `https://registry.npmjs.org`.
 * **Cài đặt Dependencies**: Quy trình hỗ trợ linh hoạt. Nếu có `package-lock.json` sẽ dùng `npm ci` để tối ưu hiệu năng; ngược lại sẽ dùng `npm install`.
-* **Quality Gates**: Tự động chạy `npm run lint`, `npm test`, và `npm run build` dưới dạng `--if-present` (chỉ chạy nếu các script này được khai báo trong `package.json`).
+* **Quality Gates** (từ 4.2.3): bước `Run Quality Gates` chạy lần lượt `npm run build`, `npm run lint --if-present`, `npm test`, `npm run validate`. Shell mặc định của Actions dừng ở lệnh lỗi đầu tiên nên bước `npm publish` phía sau không chạy khi bất kỳ lệnh nào lỗi. Trước 4.2.3 workflow không chạy `validate`.
 
 ### Bước 6 & 7: Kiểm thử tĩnh và Bảo mật (Validation & Dry-Run)
 * **Xác thực cấu trúc `package.json`**:
@@ -92,3 +92,26 @@ Mỗi khi cần phát hành phiên bản mới:
 1. Thực hiện thay đổi code.
 2. Nâng giá trị `"version"` trong tệp `package.json` theo đúng chuẩn SemVer (ví dụ: `1.0.10`).
 3. Commit và push/merge vào nhánh `main`. Quy trình CI/CD sẽ tự động thực hiện các bước còn lại.
+
+---
+
+## 5. Thay đổi từ 4.2.3 và giới hạn đã biết
+
+### 5.1. Publish chạy validate
+
+Workflow `publish-npm.yml` chạy build, test và validate trước khi publish (mục 2). Một test cấu trúc (`tests/publish-workflow.test.js`) đọc workflow dạng văn bản để kiểm thứ tự và không có `continue-on-error`; nó **không** chạy GitHub Actions thật. Job publish vẫn dùng Node 20.
+
+### 5.2. CI chạy Node 18 và 20
+
+`.github/workflows/ci.yml` dùng matrix Node `[18, 20]` (`fail-fast: false`). Hệ quả:
+
+- **Tên check đổi** từ `Build, Test, Validate` thành `Build, Test, Validate (18)` và `Build, Test, Validate (20)`. Nếu branch protection đang yêu cầu check tên cũ, cần cập nhật danh sách required checks trong cài đặt repo (việc này nằm ngoài mã nguồn).
+- `npm test` chạy từng tệp test tuần tự bằng `&&` nên **dừng ở tệp lỗi đầu tiên**; các tệp phía sau không chạy. Trước 4.2.3 script dùng cờ `--test-concurrency` và chạy hết các tệp rồi mới báo.
+- Script `npm test` chạy mười tệp, tệp cuối là `tests/documentation.test.js` (test của validator tài liệu), nên CI và publish chạy cả các ca vi phạm mẫu lẫn kiểm tra tài liệu trên cây thật (`npm run validate`). `tests/publish-workflow.test.js` khóa danh sách này; khi thêm tệp test, cập nhật hằng `TEST_FILES` trong tệp đó (thông báo lỗi của test nêu rõ).
+
+### 5.3. Phiên bản Node tối thiểu thực tế
+
+- `engines.node` ghi `>=18`, rộng hơn mức bộ test thật sự cần. Trình chạy test tích hợp: `--test` có từ Node 18.1.0, `describe`/`it` từ 18.6.0, hook `before`/`after` từ 18.8.0. Bộ test cần khoảng **Node 18.8 trở lên**.
+- Script `test` không dùng cờ nào, vì `--test-concurrency` chỉ có từ 18.19.0.
+- `setup-node` với `18` lấy bản 18.x mới nhất, nên CI một mình không chứng minh các bản 18.8–18.18.
+- **ST-005 (chạy thật trên Node 18) chưa được xác minh.** Bản 4.2.3 được kiểm trên Node 24 ở máy phát triển. ST-005 chỉ có bằng chứng khi CI chạy xanh ở cả hai nhánh matrix (cần đẩy nhánh lên GitHub, việc cần người dùng cho phép) hoặc khi có máy Node 18.

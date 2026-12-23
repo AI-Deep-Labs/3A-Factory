@@ -1,6 +1,6 @@
 {
   "name": "3a-factory",
-  "version": "4.2.2",
+  "version": "4.2.3",
   "description": "Enterprise Feature-local Spec Package workflow for Claude, Gemini, and Cursor (3A-Factory)",
   "repository": {
     "type": "git",
@@ -19,7 +19,7 @@
   },
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test tests/build.test.js && node --test tests/greenfield.test.js && node --test tests/installer.test.js && node --test tests/workflow.test.js && node --test tests/manifest.test.js && node --test tests/manifest-regression.test.js && node --test tests/branch-guard.test.js && node --test tests/consistency.test.js && node --test tests/publish-workflow.test.js",
+    "test": "node --test tests/build.test.js && node --test tests/greenfield.test.js && node --test tests/installer.test.js && node --test tests/workflow.test.js && node --test tests/manifest.test.js && node --test tests/manifest-regression.test.js && node --test tests/branch-guard.test.js && node --test tests/consistency.test.js && node --test tests/publish-workflow.test.js && node --test tests/documentation.test.js",
     "validate": "node scripts/validation/validate-all.js",
     "test:installer": "node --test tests/installer.test.js",
     "test:workflow": "node --test tests/workflow.test.js",

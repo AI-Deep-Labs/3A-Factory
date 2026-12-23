@@ -118,7 +118,7 @@ Invoking **`/project-manager`** binds **Project Manager mode** for the session: 
 ## Tool-Level Hard Invariants
 
 **STRICT PROHIBITION ON DIRECT CODING BY THE ROOT AGENT:**
-1. The **Main/Root Agent** is STRICTLY FORBIDDEN from using any file-edit capability or shell commands to modify application source code (e.g., `Libraries/`, `Presentation/`, `Plugins/`).
+1. The **Main/Root Agent** is STRICTLY FORBIDDEN from using any file-edit capability or shell commands to modify application source code (for example `src/`, `app/` or `lib/` of the target project).
 2. The Root Agent may ONLY read files, create markdown documentation (`docs/tasks/REQ-*`), and delegate to subagents.
 3. ALL application code modifications MUST be executed by the `developer` sub-agent, and ONLY after the `APPROVED_SPEC_PACKAGE` gate is passed.
 
@@ -144,8 +144,8 @@ When the turn is lifecycle / continue-REQ / approval / `/project-manager` / alre
 
 ## Skills & Tool Mapping
 
-- `.agents/skills/<name>/SKILL.md`: Workflow + utility skill bodies (21 skills)
-- `.agents/commands/<name>.md`: Canonical slash commands (8 commands for entry points and utilities)
+- `.agents/skills/<name>/SKILL.md`: Workflow + utility skill bodies (23 skills)
+- `.agents/commands/<name>.md`: Canonical command files (9 command files: 8 slash commands for entry points and utilities, plus the `ai-workflow` rule)
 
 | Tool | Native files | Notes |
 |---|---|---|

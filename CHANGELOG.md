@@ -5,6 +5,32 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.2.3] - 2026-12-23
+
+Sửa các lỗi chặn luồng workflow (REQ-000003, P0). Bản chuẩn bị phát hành; gói chưa được publish lên npm. Chi tiết, cách nâng cấp và cảnh báo rollback: `release-notes/4.2.3.md`.
+
+### Fixed
+- **Nhánh REQ và Spec Package (FR-001, FR-002, FR-003, BR-005)**: `branch-guard` tạo hoặc chuyển nhánh REQ ngay sau triage mà không làm mất tệp package; kiểm tra dirty trước develop bỏ qua package của REQ hiện tại; cấp id tính cả số REQ trong tên nhánh local và remote-tracking.
+- **Installer (FR-004)**: `.agents/configs/spec_config.json` đã có thì luôn được giữ nguyên từng byte, kể cả với `--force`, và báo `preserved`. Không `--force` trên cấu hình đã tùy chỉnh nay exit 0 (4.2.2: conflict, exit 2).
+- **Manifest (FR-005, FR-006, FR-007)**: schema nhận khối `git`; `discovery` và `spec_review` là optional; `npm run validate` kiểm mọi manifest theo schema thật bằng bộ đọc YAML và bộ kiểm schema không dependency.
+- **Phân vai và tên tool (FR-008, FR-009, FR-010)**: một luật phân vai ở contract § 5.10 (reviewer trả `PASSED`/`FAILED`; chỉ PM ghi manifest và `Status`; chỉ release-manager commit; không push, không merge); tên tool riêng của nền tảng chỉ nằm trong bảng của `.agents/rules/agent-mode.md`; `spec` được gán cho `architect`; validator nhất quán chỉ dẫn mới.
+- **Phát hành (BR-004)**: workflow publish chạy `npm run validate` trước khi publish.
+- **Tài liệu (FR-011)**: version, số lượng skill/command/subagent, liên kết release notes, dòng "Không commit/push mặc định" của README, mục auto-commit của `docs/architecture/spec-package.md`, mô tả `invoke_subagent` sai nền tảng trong `docs/architecture/v4-subagent-orchestration.md`; validator tài liệu mới (`scripts/validation/documentation.js`).
+
+### Changed
+- `release-manager` tạo một commit local cho mỗi task sau review `PASSED` và một commit local kết thúc (chỉ tệp package) sau nghiệm thu. Package, gồm `raw.md`, được commit cùng code khi nằm trong repo và không bị gitignore (cách tránh: gitignore hoặc `docs_root` ngoài repo).
+- CI chạy matrix Node 18 và 20; tên check đổi thành `Build, Test, Validate (18)` và `Build, Test, Validate (20)` (branch protection có thể cần cập nhật).
+- `npm test` chạy từng tệp tuần tự và dừng ở tệp lỗi đầu tiên; bỏ cờ `--test-concurrency`.
+- `npm test` chạy thêm `tests/documentation.test.js` (mười tệp); `tests/publish-workflow.test.js` khóa danh sách này và nay có thông báo lỗi nêu hằng cần cập nhật.
+
+### Known limitations
+- REQ làm dở từ 4.2.2 có Expected File Scope dùng thư mục hoặc `*` gặp `COMMIT_BLOCKED` cho tới khi `tasks.md` liệt kê tệp theo nghĩa đen.
+- Rollback về 4.2.2 bằng `--force` đặt lại `spec_config.json`: sao lưu trước; installer 4.2.2 có tạo `spec_config.json.bak.<timestamp>` trừ khi dùng `--no-backup` (ROLLBACK WARNING trong release notes).
+- Test chứng minh lệnh Git an toàn và tính nhất quán tĩnh của chỉ dẫn; hành vi agent trong phiên thật (UAT-001) chưa được chứng minh. ST-005 (chạy thật trên Node 18) chưa được xác minh.
+
+### Added
+- **Release notes**: `release-notes/4.2.3.md`.
+
 ## [4.2.2] - 2026-10-01
 
 Handoff Enhancements & Centralized Knowledge Base Dynamic Routing — Nâng cấp kỹ năng và lệnh handoff với khả năng đặt tên file linh hoạt theo ngữ cảnh REQ/chủ đề và định tuyến thư mục lưu trữ theo `spec_config.json`.

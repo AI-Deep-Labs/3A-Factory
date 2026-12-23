@@ -1,6 +1,6 @@
 # Approval Reference
 
-Version **3.2.3**. Gate IDs tiếng Anh (nội bộ); giải thích tiếng Việt.
+Version **4.2.3**. Gate IDs tiếng Anh (nội bộ); giải thích tiếng Việt.
 
 Agent **không** tự ghi approval. Chỉ user (hoặc quy trình được ủy quyền) mới được coi là approve.
 
@@ -95,6 +95,7 @@ status == awaiting_user_review
 
 - Manifest: `approval.user_review`.
 - Status → `done`.
+- Sau khi PM ghi các tệp package cuối, `release-manager` tạo **một commit local kết thúc** chỉ chứa tệp package (`docs(<REQ-ID>): close spec package`) trên nhánh REQ. **Không push, không merge.** Package bị gitignore hoặc nằm ngoài repo thì không có commit này. Nếu lúc đó đang ở nhánh khác nhánh REQ, kết quả là `CLOSING_DEFERRED`: workflow không tự chuyển nhánh, người dùng chọn cách xử lý. Contract § 5.10.1.
 
 ### Ai approve
 
@@ -141,3 +142,4 @@ Theo skill deploy: thiếu confirmation → BLOCKED. Không suy diễn từ user
 | Manifest là truth | Field approval trên `manifest.yaml` |
 | Re-approval | Material change → invalidate Spec Package approval |
 | Deploy | Luôn cần deploy confirmation riêng |
+| Commit | Đồng ý ở gate không tạo push hay merge; chỉ `release-manager` commit local (contract § 5.10) |

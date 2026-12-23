@@ -1,7 +1,7 @@
 # 3a-factory
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-4.0.1-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-4.2.3-blue.svg)](package.json)
 
 **3A-Factory** là bộ workflow template cho AI Agent (Claude Code, Gemini CLI, Cursor) nhằm vận hành vòng đời phát triển phần mềm theo kiến trúc **Feature-local Spec Package** (SDLC greenfield).
 
@@ -25,18 +25,20 @@ docs/tasks/
 └── REQ-000001-example-feature/
     ├── manifest.yaml
     ├── raw.md
-    ├── discovery.md
+    ├── discovery.md          # optional (chỉ có khi đã chạy grill-me)
     ├── analysis.md
     ├── requirements.md
     ├── design.md
     ├── tasks.md
     ├── acceptance.md
-    ├── spec-review.md
+    ├── spec-review.md        # optional trong manifest (`spec_review`)
     ├── decisions/
     ├── reviews/
     ├── qa/
     └── release/
 ```
+
+Bắt buộc: `manifest.yaml`, `raw.md`, `analysis.md`, `requirements.md`, `design.md`, `tasks.md`, `acceptance.md`. Optional: `discovery.md`, `spec-review.md`. Nguồn danh sách: contract § 5.2.
 
 Project-wide ADR: `docs/decisions/`. Global misc: `docs/misc/`. Overview: `docs/project_overview.md` (onboarding).
 
@@ -56,21 +58,22 @@ Khác với các workflow thủ công hay mô hình nguyên khối, **3A-Factory
 
 Supervisor là `project-manager` sẽ tự động phân rã công việc và gọi các **Sub-agents** chuyên biệt để đảm bảo tính độc lập, tránh thiên kiến (Zero Bias):
 - 🤵 **Business Analyst:** (triage, analyze, requirements)
-- 🏗️ **Software Architect:** (adr, design, tasks, acceptance)
+- 🏗️ **Software Architect:** (adr, design, tasks, acceptance, spec)
 - 👨‍💻 **Software Engineer:** (develop)
 - 🕵️ **Code Reviewer:** (review, spec-review)
 - 🧪 **QA Automation:** (qa)
-- 🚀 **Release Manager:** (converge, deploy)
+- 🚀 **Release Manager:** (branch-guard, release-manager, converge, deploy; là vai duy nhất chạy commit)
 
 ```text
 Mô tả yêu cầu tự nhiên (Auto-intake) / `/project-manager`
 ├── Gọi [BA] → Triage (Phân loại)
+├── Gọi [Release Manager] → Tạo nhánh REQ (branch-guard), trước khi viết spec
 ├── Gọi [Architect] → Phân tích & Lập Spec Package (Requirements → ADR → Design → Tasks → Acceptance)
 ├── Chờ Approval (Xác nhận cấu trúc Spec)
-├── Phát triển theo từng Task (Develop ↔ Review)
+├── Phát triển theo từng Task (Develop ↔ Review → commit local của Release Manager)
 ├── Đảm bảo chất lượng (QA & Repair Loops)
 ├── Hội tụ (Converge)
-└── Chờ User Approval
+└── Chờ User Approval → một commit local kết thúc (chỉ tệp package)
     └── Done → Deploy (Chỉ khi User gọi `/deploy`)
 ```
 
@@ -85,6 +88,8 @@ Mô tả yêu cầu tự nhiên (Auto-intake) / `/project-manager`
 7. Giao hàng: Gọi `/deploy` + xác nhận.
 
 ## Commands (Lệnh cho Người Dùng)
+
+Bộ cài gồm 23 skill, 9 tệp command (8 lệnh slash và rule `ai-workflow`) và 6 persona subagent.
 
 Người dùng chỉ cần tương tác qua các **Entry Point & Utility Commands** dưới đây. Toàn bộ các bước kỹ thuật nội bộ (như viết spec, chia task, code, review) đều do `project-manager` gọi dưới dạng Native Tools.
 
@@ -114,7 +119,9 @@ Tại mỗi gate, agent **hỏi xác nhận**; user trả lời có/không, đ�
 
 - Không code trước khi user xác nhận Spec package approval.
 - Không auto-approve / auto-deploy.
-- Không commit/push mặc định.
+- Chỉ `release-manager` chạy commit, và chỉ commit local trên nhánh REQ: một commit cho mỗi task sau khi review `PASSED`, và một commit kết thúc chứa tệp package sau khi người dùng nghiệm thu. Workflow không bao giờ tự push hoặc merge; push và merge do người dùng làm.
+- Package (kể cả `raw.md`) nằm trong repo và không bị gitignore sẽ được commit cùng code. Muốn tránh: thêm `docs/tasks/` vào `.gitignore` hoặc đặt `docs_root` ngoài repo qua `.agents/configs/spec_config.json`.
+- `spec_config.json` đã có thì installer luôn giữ nguyên, kể cả khi dùng `--force`.
 - Installer không tạo feature package (`docs/tasks/`), không pre-create `docs/decisions` / `docs/misc`.
 
 ## Tài liệu thêm
@@ -127,6 +134,8 @@ Tại mỗi gate, agent **hỏi xác nhận**; user trả lời có/không, đ�
 - [Approvals](docs/approvals.md)
 - [Breaking changes](BREAKING-CHANGES.md)
 - [Changelog](CHANGELOG.md)
+- [Release notes 4.2.3](release-notes/4.2.3.md)
+- [Release notes 4.2.2](release-notes/4.2.2.md)
 - [Release notes 3.3.0](release-notes/3.3.0.md)
 - [Release notes 3.2.3](release-notes/3.2.3.md)
 - [Release notes 3.2.0](release-notes/3.2.0.md)

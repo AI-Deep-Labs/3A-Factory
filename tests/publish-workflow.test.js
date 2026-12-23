@@ -205,8 +205,31 @@ const CI_HEAD = [
 const CI_STEPS = ['Checkout', 'Setup Node.js', 'Install dependencies', 'Build', 'Unit / regression tests',
   'Validate (greenfield, skills, templates, governance, adapters, build output)'];
 const TEST_FILES = ['build', 'greenfield', 'installer', 'workflow', 'manifest', 'manifest-regression',
-  'branch-guard', 'consistency', 'publish-workflow'].map((n) => `tests/${n}.test.js`);
+  'branch-guard', 'consistency', 'publish-workflow', 'documentation'].map((n) => `tests/${n}.test.js`);
 const TEST_SCRIPT = TEST_FILES.map((f) => `node --test ${f}`).join(' && ');
+
+// What each frozen-value code means and which constant to update. Used as the assertion message
+// so that a legitimate edit tells the maintainer what to change (waived MINOR of the TASK-008 review).
+const FROZEN_HELP = {
+  HEAD_CHANGED: 'the top of the workflow (triggers, permissions, concurrency, job header, matrix) differs from the frozen text: update PUBLISH_HEAD or CI_HEAD in this test together with the workflow',
+  STEP_LIST_CHANGED: 'the list of step names differs: update PUBLISH_STEPS or CI_STEPS in this test together with the workflow',
+  JOB_SET_CHANGED: 'the workflow no longer has exactly one job: a second job could publish without the gates',
+  GATE_HEADER_CHANGED: 'the header of the Run Quality Gates step changed: update GATE_HEADER if intended',
+  PUBLISH_HEADER_CHANGED: 'the header of the publish step (if, env, run) changed: update PUBLISH_STEP_HEADER if intended',
+  TEST_SCRIPT_NOT_EXPECTED: 'scripts.test in package.json differs from the frozen list: update TEST_FILES in this test together with package.json (same "node --test <file> &&" form, same order)',
+  TEST_SCRIPT_MISSING_THIS_FILE: 'scripts.test no longer runs tests/publish-workflow.test.js',
+  TEST_SCRIPT_USES_FLAG: 'scripts.test uses a node flag; --test-concurrency exists only from Node 18.19.0 while engines allows >=18',
+  TEST_SCRIPT_HAS_OPERATOR: 'scripts.test must chain files with && only (no ||, ; or pipes), so the first failing file stops npm test',
+  TEST_SEGMENT_NOT_NODE_TEST: 'every segment of scripts.test must be "node --test <file>"',
+  MATRIX_MISSING: 'ci.yml has no node-version matrix',
+  HAS_DEPENDENCIES: 'package.json has runtime dependencies (NFR-003)'
+};
+
+function explain(problems) {
+  return problems.length
+    ? problems.map((c) => `${c}: ${FROZEN_HELP[c] || 'see the check function of this code in this test file'}`).join('\n')
+    : '';
+}
 
 function checkPublishFrozen(text) {
   const p = [];
@@ -254,7 +277,7 @@ const pkg = JSON.parse(read('package.json'));
 
 describe('UT-007 publish workflow (BR-004, AC-015)', () => {
   it('current file passes every rule', () => {
-    assert.deepEqual(checkPublish(publishText), []);
+    assert.deepEqual(checkPublish(publishText), [], explain(checkPublish(publishText)));
   });
 
   it('reads the expected step order', () => {
@@ -268,8 +291,8 @@ describe('UT-007 publish workflow (BR-004, AC-015)', () => {
   });
 
   it('permissions, trigger, environment and secret are unchanged', () => {
-    assert.deepEqual(checkPublishInvariants(publishText), []);
-    assert.deepEqual(checkCiInvariants(ciText), []);
+    assert.deepEqual(checkPublishInvariants(publishText), [], explain(checkPublishInvariants(publishText)));
+    assert.deepEqual(checkCiInvariants(ciText), [], explain(checkCiInvariants(ciText)));
   });
 
   const mutations = [
@@ -338,7 +361,7 @@ describe('UT-007 publish workflow (BR-004, AC-015)', () => {
 
 describe('UT-007 CI matrix and Node 18 (NFR-003, AC-018)', () => {
   it('current ci.yml passes every rule', () => {
-    assert.deepEqual(checkCi(ciText), []);
+    assert.deepEqual(checkCi(ciText), [], explain(checkCi(ciText)));
   });
 
   const mutations = [
@@ -383,7 +406,7 @@ describe('UT-007 CI matrix and Node 18 (NFR-003, AC-018)', () => {
 
 describe('UT-007 package.json (NFR-003, AC-018)', () => {
   it('current package.json passes every rule', () => {
-    assert.deepEqual(checkPackage(pkg), []);
+    assert.deepEqual(checkPackage(pkg), [], explain(checkPackage(pkg)));
     assert.equal(pkg.dependencies, undefined);
   });
 
@@ -420,9 +443,9 @@ describe('UT-007 package.json (NFR-003, AC-018)', () => {
     });
   }
 
-  it('test script lists exactly the expected 9 files', () => {
-    assert.equal(TEST_FILES.length, 9);
-    assert.equal(pkg.scripts.test, TEST_SCRIPT);
+  it('test script lists exactly the expected 10 files', () => {
+    assert.equal(TEST_FILES.length, 10);
+    assert.equal(pkg.scripts.test, TEST_SCRIPT, 'scripts.test differs from TEST_FILES: ' + explain(['TEST_SCRIPT_NOT_EXPECTED']));
   });
 
   it('fails when a runtime dependency is added', () => {
