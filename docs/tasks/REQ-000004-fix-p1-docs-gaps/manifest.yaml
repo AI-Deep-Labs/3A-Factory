@@ -44,25 +44,26 @@ approval:
     approved_at: null
 
 execution:
-  current_task: TASK-002
+  current_task: TASK-003
   completed_tasks:
     - TASK-001
+    - TASK-002
   blocked_tasks: []
   attempts:
     TASK-001: 1
-    TASK-002: 0
+    TASK-002: 1
     TASK-003: 0
     TASK-004: 0
-  last_activity_at: "2026-12-23T10:15:00Z"
+  last_activity_at: "2026-12-23T10:30:00Z"
   last_activity_by: reviewer
 
 review:
   status: passed
-  current_task: TASK-001
+  current_task: TASK-002
   blockers: []
   warnings:
     - "TASK-001 MINOR: van ban thuc te dai hon van thiet ke goc (them ve 'never performed by this role'); PM da waive va dong bo lai design.md cho khop."
-  reviewed_at: "2026-12-23T10:15:00Z"
+  reviewed_at: "2026-12-23T10:30:00Z"
 
 qa:
   unit_test: pending

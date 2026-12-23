@@ -30,7 +30,7 @@ TASK-004 (độc lập)
 
 ### TASK-001 — Sửa câu chữ push ở release-manager
 
-- Status: pending
+- Status: done
 - Priority: must
 - Owner: developer
 - Risk: low
@@ -69,7 +69,7 @@ Loại bỏ câu chữ ngụ ý có trường hợp được push trong `.agents
 
 ### TASK-002 — Ghi chú optional cho discovery trong manifest template
 
-- Status: pending
+- Status: done
 - Priority: must
 - Owner: developer
 - Risk: low
