@@ -13,6 +13,7 @@ Verify implementation against `acceptance.md` with real evidence. Bounded auto-f
 Do not invent acceptance criteria.  
 Do not hide spec defects by only patching code.  
 Do not auto-approve or deploy.  
+Do not write `manifest.yaml` or the task `Status` field and do not commit, push or merge (contract § 5.10): return a `manifest_patch`; PM writes it.  
 Do not write new QA reports under legacy `docs/qa` for Spec Package features.  
 Do not install new dependencies just to test.
 
@@ -33,7 +34,7 @@ Follow contract § 5.9:
 ## Preconditions
 ```text
 all required tasks == done
-manifest.status == qa   # or set to qa when entering if all tasks done and reviews passed
+manifest.status == qa   # PM sets qa when all tasks are done and reviews passed
 acceptance.md exists
 review evidence PASSED for every required task
 ```
@@ -72,11 +73,12 @@ Increment `qa.attempts` at the start of each QA cycle. Default **max = 3**.
 ### Implementation defect
 Token: `QA_IMPLEMENTATION_BUG`  
 Route: `qa` → `develop` → `review` → `qa`  
-Manifest on fail: `status: implementing`
+Manifest patch on fail: `status: implementing`
 
 ### Spec defect
 Token: `QA_SPEC_DEFECT`  
 Route: `qa` → owning producer (`requirements`/`design`/`acceptance`/`tasks`) → `spec-review` → invalidate approval → user re-approval  
+Patch returned to PM:
 ```yaml
 status: specifying
 validation.status: pending
@@ -88,6 +90,7 @@ If `qa.attempts > 3` (or attempt starts above max):
 ```text
 QA_LOOP_LIMIT_REACHED
 ```
+Patch returned to PM:
 ```yaml
 status: blocked
 qa:
@@ -95,8 +98,8 @@ qa:
 ```
 Stop infinite loops.
 
-## Manifest updates
-On start:
+## Manifest updates (patch returned to PM)
+This skill does not write `manifest.yaml`; PM writes the patches below. On start:
 ```yaml
 status: qa
 qa.attempts: <increment>
@@ -110,7 +113,7 @@ qa.system_test: passed | not_required
 qa.uat: passed | not_required
 # clear qa.blockers
 ```
-Return a PASS report to `project-manager`. Do **not** update `manifest.yaml` yourself.
+Return a PASS report (with this patch) to `project-manager`. Do **not** update `manifest.yaml` yourself.
 
 ## Failure states
 ```text

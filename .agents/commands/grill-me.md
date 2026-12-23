@@ -1,6 +1,6 @@
 ---
 name: grill-me
-description: "Deep clarification (one question at a time) into docs/tasks/.../discovery.md; update manifest status clarifying until READY_FOR_ANALYSIS."
+description: "Deep clarification (one question at a time) into docs/tasks/.../discovery.md; return manifest patch status clarifying until READY_FOR_ANALYSIS."
 argument-hint: "[requirement or REQ-<NNNNNN>-<slug> or package path]"
 ---
 
@@ -12,7 +12,7 @@ Resolve ambiguity through codebase-first exploration and one question per turn. 
 ## Gate
 Do not modify application source code.  
 Do not implement feature code.  
-Only create or update Spec Package artifacts.  
+Only create or update Spec Package artifacts. Do not write `manifest.yaml` or the task `Status` field, do not commit, push or merge (contract § 5.10). Return a `manifest_patch` in the report; the project-manager (PM) writes it.  
 Do not write a full implementation plan / tasks.  
 Do not write requirements, design, or acceptance as authoritative truth.
 
@@ -63,8 +63,8 @@ Vietnamese body. Structure:
 - While questions remain: `IN_PROGRESS`
 - When ready: `READY_FOR_ANALYSIS`
 
-## Manifest updates
-While clarifying:
+## Manifest updates (patch returned to PM)
+This skill does not write `manifest.yaml`; it returns this `manifest_patch`. While clarifying:
 ```yaml
 status: clarifying
 ```

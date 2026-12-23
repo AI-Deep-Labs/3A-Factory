@@ -12,7 +12,7 @@ Create package-local `acceptance.md` — Verification Truth and Definition of Do
 ## Gate
 Do not modify application source code.  
 Do not implement feature code.  
-Only create or update Spec Package artifacts.  
+Only create or update Spec Package artifacts. Do not write `manifest.yaml` or the task `Status` field, do not commit, push or merge (contract § 5.10). Return a `manifest_patch` in the report; the project-manager (PM) writes it.  
 Do **not** invent new business scope.  
 Do **not** change technical design.  
 Do **not** create requirements.
@@ -51,13 +51,13 @@ Optional: `tasks.md`
 4. Include System Test + UAT when the feature needs them; PERF/SEC when related NFRs exist.
 5. Build coverage matrix Requirement → AC/UT/ST/UAT/PERF/SEC.
 6. Write `acceptance.md` (Vietnamese).
-7. **Task synchronization:** if `tasks.md` exists, replace `PENDING_ACCEPTANCE` with real IDs only — do not change objectives or technical scope; do not invent tasks solely for coverage; if a real task gap exists, add a validation blocker for `tasks` skill.
+7. **Task synchronization:** if `tasks.md` exists, replace `PENDING_ACCEPTANCE` with real IDs only — do not change objectives or technical scope; do not invent tasks solely for coverage; if a real task gap exists, report a validation blocker for the `tasks` skill in the returned patch. Never edit the task `Status` field.
 
 ## Output contract
 Follow ACCEPTANCE-template (DoD, AC with Gherkin, UT/ST/UAT/PERF/SEC, Coverage Matrix, Open Verification Questions).
 
-## Manifest updates
-Keep `status: specifying` (or current specifying/validating flow). Clear acceptance-related blockers when coverage is complete enough for review.
+## Manifest updates (patch returned to PM)
+This skill does not write `manifest.yaml`. The patch keeps `status: specifying` (or the current specifying/validating flow) and clears acceptance-related blockers when coverage is complete enough for review.
 
 ## Failure states
 - `PACKAGE_NOT_FOUND` / `PACKAGE_CONFLICT`

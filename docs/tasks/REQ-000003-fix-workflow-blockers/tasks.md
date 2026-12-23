@@ -256,7 +256,7 @@ Tạo nhánh, kiểm tra dirty và commit không chặn hoặc làm mất Spec P
 
 ### TASK-004 — PM, triage, analyze và phân công spec
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: developer
 - Risk: medium
@@ -340,7 +340,7 @@ PM gọi branch-guard sau triage, giao đúng subagent và là nơi duy nhất g
 
 ### TASK-005 — Đồng bộ skill và persona còn lại
 
-- Status: ready
+- Status: review
 - Priority: must
 - Owner: developer
 - Risk: medium

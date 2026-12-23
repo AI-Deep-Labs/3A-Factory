@@ -1,6 +1,6 @@
 ---
 name: review
-description: Task-scoped code compliance review against requirements/design/ADR/acceptance; writes TASK-NNN-code-review.md; alone may mark task done. Does not silently fix application code.
+description: Task-scoped code compliance review against requirements/design/ADR/acceptance; writes TASK-NNN-code-review.md; returns PASSED or FAILED only (PM records the result). Does not silently fix application code.
 argument-hint: "[REQ-<NNNNNN>-<slug> or package path] [optional TASK-NNN]"
 ---
 
@@ -15,6 +15,7 @@ Do not silently fix code.
 May only fix formatting of the review evidence markdown itself.  
 Do not invent requirements/architecture.  
 Do not approve package/deploy.  
+Return only `PASSED` or `FAILED`: do not write `manifest.yaml` or the task `Status` field, do not mark a task `done`, do not commit, push or merge (contract § 5.10).  
 Do not write new reviews under legacy `docs/reviews` for Spec Package features.
 
 ## Package resolution
@@ -48,7 +49,7 @@ Do not vaguely review the whole repo when a current task is set.
 3. Design compliance  
 4. ADR compliance  
 5. Acceptance coverage  
-6. Scope compliance  
+6. Scope compliance (also read "Scope Deviations" in the implementation evidence: a file added to Expected File Scope during develop must be a test file and carry a stated reason, otherwise the verdict is FAILED; contract § 5.10.1)  
 7. Code correctness  
 8. Error handling  
 9. Security  
@@ -78,7 +79,7 @@ Template: `.agents/templates/CODE-REVIEW-template.md` (Vietnamese body).
 Result: `PASSED` | `FAILED`.
 
 ## Manifest / task transitions
-Return a PASSED or FAILED report to `project-manager`. Do **not** update `manifest.yaml` yourself. `project-manager` will move the task to `done` or route back to `develop` based on your report.
+Return a PASSED or FAILED report to `project-manager`. Do **not** update `manifest.yaml` or the task `Status` field yourself. On `PASSED`, `project-manager` writes the task as `done` after release-manager commits it; on `FAILED` it routes back to `develop`.
 
 ## Failure states
 ```text
