@@ -9,7 +9,7 @@
     "role": "Software Architect",
     "model": "inherit",
     "persona_path": ".agents/agents/architect.md",
-    "mapped_skills": ["adr", "design", "tasks", "acceptance"]
+    "mapped_skills": ["adr", "design", "tasks", "acceptance", "spec"]
   },
   "developer": {
     "role": "Software Engineer",

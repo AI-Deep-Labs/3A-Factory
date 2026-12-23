@@ -12,7 +12,7 @@ Produce package-local `analysis.md`: current state, impact, dependencies, risk, 
 ## Gate
 Do not modify application source code.  
 Do not implement feature code.  
-Only create or update Spec Package artifacts.  
+Only create or update Spec Package artifacts. Do not write `manifest.yaml` (return the patch, contract § 5.10) and do not run commits.  
 Do not write ADR bodies, technical design, requirements, tasks, or acceptance.  
 Do not invent answers to critical open questions.
 
@@ -38,18 +38,27 @@ Follow contract § 5.9:
 Mandatory:
 - `manifest.yaml`
 - `raw.md`
-- `discovery.md` (if missing and raw is clear enough, note gap; if discovery has critical open questions → block)
 - Related codebase
 - Contract + ANALYSIS template (`.agents/templates/ANALYSIS-template.md`)
 
+Optional:
+- `discovery.md` — read it when it exists. A missing `discovery.md` is never a blocker: if raw is clear enough, note the gap in `analysis.md`; if `discovery.md` has critical open questions → block.
+
+## Branch gate (before anything is written)
+The REQ branch must exist and be in use before `analysis.md` is written (FR-001):
+
+1. `git.branch_guard_status == not_applicable` in `manifest.yaml` (not a Git repo) → continue.
+2. Otherwise the current branch (`branch-guard` command `CURRENT`, read only) must be a branch of this REQ, named `<any prefix>/<REQ-id>-<slug>`.
+3. No REQ branch in use → return `BRANCH_REQUIRED` and write nothing. `project-manager` runs `branch-guard` Phase A first (it has already done so when it routed here). When the user invoked `/analyze` directly, the root agent runs Phase A, then calls this skill again.
+
 ## Process
-1. Resolve package; read inputs.
-2. If `discovery.md` has **critical** open questions → stop with `ANALYSIS_BLOCKED`; route to `grill-me`.
+1. Resolve package; read inputs; run the branch gate.
+2. If `discovery.md` exists and has **critical** open questions → stop with `ANALYSIS_BLOCKED`; route to `grill-me`.
 3. Survey related code; assess impact, dependencies, constraints, feasibility.
 4. Apply risk rubric (AGENTS.md): `low` | `medium` | `high`.
 5. Decide ADR recommendation: `ADR_REQUIRED` | `ADR_NOT_REQUIRED` | `ADR_DEFERRED` — do **not** write the ADR here.
 6. Write `analysis.md` (Vietnamese).
-7. Update manifest risk + `status: analyzed`.
+7. Return the manifest patch: risk + `status: analyzed` (PM writes it).
 
 ## Output contract — `analysis.md`
 Minimum sections:
@@ -76,7 +85,8 @@ Minimum sections:
 
 `Analysis Result` must include risk and explicit `ADR_REQUIRED` | `ADR_NOT_REQUIRED` | `ADR_DEFERRED`.
 
-## Manifest updates
+## Manifest updates (patch returned to PM)
+This skill does not write `manifest.yaml`; it returns this `manifest_patch`:
 ```yaml
 risk: low | medium | high
 status: analyzed
@@ -85,6 +95,7 @@ status: analyzed
 ## Failure states
 - `PACKAGE_NOT_FOUND` / `PACKAGE_CONFLICT`
 - `ANALYSIS_BLOCKED` — critical open questions in discovery
+- `BRANCH_REQUIRED` — no REQ branch is in use; nothing was written
 
 ## Stop condition
 Report analysis path, risk, ADR recommendation, blockers. Do not call design/requirements unless orchestrated by `spec` / PM.

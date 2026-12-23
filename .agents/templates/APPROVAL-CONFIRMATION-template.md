@@ -32,9 +32,9 @@ Use when an approval gate is active. Ask **one** question; accept natural langua
 
 **Question (VN):**
 
-> Converge đã PASS. Bạn **nghiệm thu** feature này không?
+> Converge đã PASS. Bạn **nghiệm thu** feature này không? Đồng ý sẽ tạo một commit local kết thúc trên nhánh `{working_branch}`, chỉ gồm các tệp của package (nếu package nằm trong repo và không bị gitignore); không push, không merge.
 
-**On affirm:** `approval.user_review.status: approved`, `manifest.status: done`.
+**On affirm:** `approval.user_review.status: approved`, `manifest.status: done`. PM ghi xong mọi trường rồi giao release-manager `close` (branch-guard Phase C); hash của commit kết thúc chỉ báo cho người dùng, không ghi vào manifest.
 
 ---
 

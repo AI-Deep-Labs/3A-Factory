@@ -179,7 +179,7 @@ Contract, rule và file ngữ cảnh nêu một luật phân vai và mô tả to
 
 ### TASK-003 — Branch-guard an toàn và test Git
 
-- Status: ready
+- Status: done
 - Priority: must
 - Owner: developer
 - Risk: high
@@ -256,7 +256,7 @@ Tạo nhánh, kiểm tra dirty và commit không chặn hoặc làm mất Spec P
 
 ### TASK-004 — PM, triage, analyze và phân công spec
 
-- Status: ready
+- Status: review
 - Priority: must
 - Owner: developer
 - Risk: medium
