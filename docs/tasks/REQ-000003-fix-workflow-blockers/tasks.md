@@ -425,7 +425,7 @@ Các skill và persona còn lại không trái luật phân vai và tên tool.
 
 ### TASK-006 — Installer giữ spec_config.json
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: developer
 - Risk: medium
@@ -481,7 +481,7 @@ Cài lại ở mọi chế độ không thay đổi cấu hình đường dẫn 
 
 ### TASK-007 — Validator nhất quán chỉ dẫn
 
-- Status: ready
+- Status: review
 - Priority: must
 - Owner: developer
 - Risk: medium
