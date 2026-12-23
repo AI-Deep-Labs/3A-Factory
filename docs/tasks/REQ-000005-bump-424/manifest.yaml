@@ -1,0 +1,77 @@
+schema_version: 1
+
+id: REQ-000005
+slug: bump-424
+title: Nâng phiên bản 4.2.3 → 4.2.4 (npm registry đã có 4.2.3)
+risk: low
+status: done
+
+artifacts:
+  raw: raw.md
+  discovery: discovery.md
+  analysis: analysis.md
+  requirements: requirements.md
+  design: design.md
+  tasks: tasks.md
+  acceptance: acceptance.md
+  spec_review: spec-review.md
+
+decisions: []
+
+validation:
+  status: passed
+  reviewed_at: "2026-12-23T12:30:00Z"
+  blockers: []
+  warnings:
+    - "CHANGELOG.md [4.2.3] ghi 'chua publish' nhung npm registry da co 4.2.3 - nguyen nhan/thoi diem chua ro, ngoai pham vi REQ-000005, chi ghi nhan."
+
+approval:
+  spec_package:
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-23T12:35:00Z"
+  develop:
+    status: not_required
+    approved_by: null
+    approved_at: null
+  user_review:
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-23T10:09:53Z"
+  deploy:
+    status: not_required
+    approved_by: null
+    approved_at: null
+
+execution:
+  current_task: null
+  completed_tasks:
+    - TASK-001
+    - TASK-002
+  blocked_tasks: []
+  attempts:
+    TASK-001: 1
+    TASK-002: 1
+  last_activity_at: "2026-12-23T13:05:00Z"
+  last_activity_by: reviewer
+
+review:
+  status: passed
+  current_task: TASK-002
+  blockers: []
+  warnings: []
+  reviewed_at: "2026-12-23T13:05:00Z"
+
+qa:
+  unit_test: passed
+  system_test: not_required
+  uat: not_required
+  converge: passed
+  attempts: 1
+  blockers: []
+  last_run_at: "2026-12-23T13:20:00Z"
+
+git:
+  working_branch: fix/REQ-000005-bump-424
+  branch_guard_status: done
+  commits: {}

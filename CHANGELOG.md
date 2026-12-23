@@ -5,6 +5,10 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.2.4] - 2026-12-23
+
+Bản chỉ đổi số phiên bản để publish được lên npm, vì npm registry đã có sẵn gói `4.2.3` (không thể publish trùng version). Không có thay đổi hành vi nào khác so với 4.2.3. Chi tiết: `release-notes/4.2.4.md`.
+
 ## [4.2.3] - 2026-12-23
 
 Sửa các lỗi chặn luồng workflow (REQ-000003, P0). Bản chuẩn bị phát hành; gói chưa được publish lên npm. Chi tiết, cách nâng cấp và cảnh báo rollback: `release-notes/4.2.3.md`.

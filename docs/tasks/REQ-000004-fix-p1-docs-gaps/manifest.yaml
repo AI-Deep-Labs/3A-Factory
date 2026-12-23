@@ -4,7 +4,7 @@ id: REQ-000004
 slug: fix-p1-docs-gaps
 title: Dọn 4 lỗ hổng tài liệu/metadata P1 sau REQ-000003
 risk: low
-status: awaiting_user_review
+status: done
 
 artifacts:
   raw: raw.md
