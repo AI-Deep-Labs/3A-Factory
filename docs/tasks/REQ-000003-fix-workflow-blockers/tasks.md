@@ -340,7 +340,7 @@ PM gọi branch-guard sau triage, giao đúng subagent và là nơi duy nhất g
 
 ### TASK-005 — Đồng bộ skill và persona còn lại
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: developer
 - Risk: medium
@@ -425,7 +425,7 @@ Các skill và persona còn lại không trái luật phân vai và tên tool.
 
 ### TASK-006 — Installer giữ spec_config.json
 
-- Status: ready
+- Status: review
 - Priority: must
 - Owner: developer
 - Risk: medium
