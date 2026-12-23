@@ -61,6 +61,7 @@
   Mọi chỗ trong ba file này hiện viết cứng `docs/tasks/...` như đường dẫn gốc phải được thay bằng tham chiếu tới "Spec Package root đã resolve ở trên" thay vì lặp lại `docs/tasks/` theo nghĩa đường dẫn cố định. Không đổi phần còn lại của logic mỗi skill (câu hỏi, bước ký, định dạng output).
 - Requirement references: FR-003
 - Alternatives considered: viết một hàm/script chung để 3 skill gọi thay vì lặp lại đoạn văn bản. Loại vì các skill khác trong repo hiện cũng lặp lại đoạn văn bản này (không có cơ chế include), đổi cách làm riêng cho 3 skill sẽ gây không nhất quán văn phong giữa các skill.
+- **Hội tụ sau triển khai (2026-12-23):** Triển khai thực tế có 2 biến thể văn phong tương đương cho cùng một nội dung "Path resolution (spec_config override)": `deploy/SKILL.md` và `specification-synthesizer/SKILL.md` dùng đúng snippet gốc ở trên ("Resolve the Spec Package root tại `<path>/<project>/tasks/`"); `grill-me/SKILL.md` dùng biến thể gán biến tường minh (`Resolve docs_root = <path>/<project>/tasks/`), theo đúng khuôn mẫu đã có sẵn ở `analyze/SKILL.md` và `converge/SKILL.md`. Hai cách diễn đạt mô tả cùng một hành vi resolve path (cùng điều kiện `override == true`, cùng mã lỗi `PROJECT_NOT_SET`/`CONFIG_PATH_INVALID`, cùng kết quả). Đây không phải sai lệch trọng yếu — review đã ghi nhận MINOR này và PM đã waive; converge xác nhận lại tại đây để design.md phản ánh đúng thực tế đã triển khai.
 
 ### DES-DOC-003 — Ghi chú checklist phát hành
 

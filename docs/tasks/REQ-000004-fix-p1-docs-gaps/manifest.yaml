@@ -4,7 +4,7 @@ id: REQ-000004
 slug: fix-p1-docs-gaps
 title: Dọn 4 lỗ hổng tài liệu/metadata P1 sau REQ-000003
 risk: low
-status: qa
+status: awaiting_user_review
 
 artifacts:
   raw: raw.md
@@ -35,9 +35,9 @@ approval:
     approved_by: null
     approved_at: null
   user_review:
-    status: pending
-    approved_by: null
-    approved_at: null
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-23T12:00:00Z"
   deploy:
     status: not_required
     approved_by: null
@@ -69,13 +69,13 @@ review:
   reviewed_at: "2026-12-23T11:20:00Z"
 
 qa:
-  unit_test: pending
+  unit_test: passed
   system_test: not_required
   uat: not_required
-  converge: pending
-  attempts: 0
+  converge: passed
+  attempts: 1
   blockers: []
-  last_run_at: null
+  last_run_at: "2026-12-23T11:40:00Z"
 
 git:
   working_branch: fix/REQ-000004-fix-p1-docs-gaps
