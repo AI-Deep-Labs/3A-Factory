@@ -152,7 +152,7 @@ Ba skill `deploy`, `grill-me`, `specification-synthesizer` tôn trọng `docs_ro
 
 ### TASK-004 — Ghi chú tên check CI mới vào release checklist
 
-- Status: pending
+- Status: done
 - Priority: should
 - Owner: developer
 - Risk: low
