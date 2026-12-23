@@ -2,7 +2,7 @@ schema_version: 1
 
 id: {{REQ_ID}}
 slug: {{SLUG}}
-title: {{TITLE}}
+title: "{{TITLE}}"
 risk: {{RISK}}
 status: new
 
@@ -14,6 +14,7 @@ artifacts:
   design: design.md
   tasks: tasks.md
   acceptance: acceptance.md
+  spec_review: spec-review.md
 
 decisions: []
 
@@ -67,5 +68,5 @@ qa:
 
 git:
   working_branch: null          # feature branch name; set by branch-guard Phase A
-  branch_guard_status: pending  # pending | awaiting_user_action | done
+  branch_guard_status: pending  # pending | awaiting_user_action | done | not_applicable
   commits: {}                   # map of TASK-NNN → short commit hash (set after each review PASSED)

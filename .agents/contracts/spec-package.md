@@ -21,13 +21,13 @@ docs/tasks/
 └── REQ-000001-example-feature/
     ├── manifest.yaml
     ├── raw.md
-    ├── discovery.md
+    ├── discovery.md          (optional)
     ├── analysis.md
     ├── requirements.md
     ├── design.md
     ├── tasks.md
     ├── acceptance.md
-    ├── spec-review.md
+    ├── spec-review.md        (written by spec-review)
     ├── decisions/
     │   └── ADR-000001-example.md
     ├── reviews/
@@ -61,7 +61,7 @@ docs/tasks/
 | Artifact | Authoritative responsibility |
 |---|---|
 | `raw.md` | Original unnormalized request |
-| `discovery.md` | Q&A, clarification, assumptions, and edge cases |
+| `discovery.md` (optional) | Q&A, clarification, assumptions, and edge cases (present only when a Q&A or clarification step ran) |
 | `analysis.md` | Current state, impact, dependency, and risk |
 | `requirements.md` | Business Truth — WHAT and WHY |
 | `decisions/*.md` | Decision Truth — options, trade-offs, and rationale |
@@ -83,6 +83,33 @@ docs/tasks/
 - `acceptance.md` must not expand scope.
 - Develop must not change requirements or design on its own.
 - When information is missing, return control to the correct **producer** artifact / skill.
+
+### Manifest `artifacts` (single list)
+
+The manifest `artifacts` map and `.agents/schemas/spec-package-manifest.schema.json` use this one list. Values are canonical relative paths; the manifest does not claim a file exists (`spec-review` checks that required files exist).
+
+| Kind | Keys |
+|---|---|
+| Required | `raw`, `analysis`, `requirements`, `design`, `tasks`, `acceptance` |
+| Optional | `discovery`, `spec_review` |
+
+- Any other key is rejected by the schema.
+- `discovery.md` is optional: a missing `discovery.md` is never a blocker for any skill or for `spec-review`.
+- `spec_review` is optional because `spec-review.md` only exists after the review step; the spec gate still needs a `PASSED` result.
+
+### Manifest `git` (optional)
+
+`git` is an optional root field; every child is optional and no other child is allowed.
+
+| Field | Valid values |
+|---|---|
+| `working_branch` | non-empty string, or `null` |
+| `branch_guard_status` | `pending`, `awaiting_user_action`, `done`, `not_applicable` |
+| `commits` | keys `TASK-NNN`; value is a hash matching `[0-9a-f]{7,40}`, a non-negative integer, or `null` |
+
+- Always write a commit hash in quotes: an unquoted hash made only of digits is read by YAML as an integer (the schema accepts it, but quoting avoids a lossy read).
+- `null` means the task changed no code and has no commit.
+- `schema_version` stays `1`: this change only adds optional fields and relaxes `discovery`.
 
 ---
 

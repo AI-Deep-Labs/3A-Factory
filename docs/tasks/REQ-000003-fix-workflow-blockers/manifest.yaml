@@ -1,0 +1,72 @@
+schema_version: 1
+
+id: REQ-000003
+slug: fix-workflow-blockers
+title: Sửa các lỗi chặn luồng workflow (P0, v4.2.3)
+risk: high
+status: reviewing
+
+artifacts:
+  raw: raw.md
+  discovery: discovery.md
+  analysis: analysis.md
+  requirements: requirements.md
+  design: design.md
+  tasks: tasks.md
+  acceptance: acceptance.md
+
+decisions: []
+
+validation:
+  status: passed
+  reviewed_at: "2026-12-23T03:50:35Z"
+  blockers: []
+  warnings: []
+
+approval:
+  spec_package:
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-23T03:52:58Z"
+  develop:
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-23T03:55:00Z"
+  user_review:
+    status: pending
+    approved_by: null
+    approved_at: null
+  deploy:
+    status: pending
+    approved_by: null
+    approved_at: null
+
+execution:
+  current_task: TASK-001
+  completed_tasks: []
+  blocked_tasks: []
+  attempts:
+    TASK-001: 1
+  last_activity_at: "2026-12-23T04:00:46Z"
+  last_activity_by: developer
+
+review:
+  status: pending
+  current_task: TASK-001
+  blockers: []
+  warnings: []
+  reviewed_at: null
+
+qa:
+  unit_test: pending
+  system_test: pending
+  uat: pending
+  converge: pending
+  attempts: 0
+  blockers: []
+  last_run_at: null
+
+git:
+  working_branch: fix/REQ-000003-fix-workflow-blockers          # feature branch name; set by branch-guard Phase A
+  branch_guard_status: done  # pending | awaiting_user_action | done
+  commits: {}                   # map of TASK-NNN → short commit hash (set after each review PASSED)

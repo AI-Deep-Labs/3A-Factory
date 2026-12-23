@@ -24,7 +24,7 @@
 |---|---|---|---|
 | manifest.yaml | yes/no | | |
 | raw.md | yes/no | | |
-| discovery.md | yes/no | | |
+| discovery.md (optional) | yes/no/n/a | | Missing is not a blocker |
 | analysis.md | yes/no | | |
 | requirements.md | yes/no | | |
 | design.md | yes/no | | |

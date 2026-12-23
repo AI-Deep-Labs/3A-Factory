@@ -2,10 +2,11 @@
 'use strict';
 
 const validators = require('./index');
-const { validateSchemaJson } = require('./validate-manifest');
+const { validateSchemaJson, validateAllManifests } = require('./validate-manifest');
 
 const suites = [
   ['manifest-schema', () => validateSchemaJson()],
+  ['manifests', () => validateAllManifests()],
   ['greenfield', () => validators.validateGreenfield()],
   ['skills', () => validators.validateSkillContracts()],
   ['templates', () => validators.validateTemplateReferences()],

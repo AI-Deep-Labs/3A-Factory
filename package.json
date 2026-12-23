@@ -19,7 +19,7 @@
   },
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test --test-concurrency=1 tests/build.test.js tests/greenfield.test.js tests/installer.test.js tests/workflow.test.js",
+    "test": "node --test --test-concurrency=1 tests/build.test.js tests/greenfield.test.js tests/installer.test.js tests/workflow.test.js tests/manifest.test.js tests/manifest-regression.test.js",
     "validate": "node scripts/validation/validate-all.js",
     "test:installer": "node --test tests/installer.test.js",
     "test:workflow": "node --test tests/workflow.test.js",
