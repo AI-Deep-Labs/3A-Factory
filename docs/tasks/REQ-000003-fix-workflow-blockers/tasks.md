@@ -481,7 +481,7 @@ Cài lại ở mọi chế độ không thay đổi cấu hình đường dẫn 
 
 ### TASK-007 — Validator nhất quán chỉ dẫn
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: developer
 - Risk: medium
@@ -547,7 +547,7 @@ Validate phát hiện các mẫu mâu thuẫn đã biết và lỗi phân công 
 
 ### TASK-008 — Chặn publish và kiểm tra Node 18
 
-- Status: ready
+- Status: review
 - Priority: must
 - Owner: developer
 - Risk: medium
