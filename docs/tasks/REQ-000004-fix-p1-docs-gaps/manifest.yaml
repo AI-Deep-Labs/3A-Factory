@@ -1,0 +1,83 @@
+schema_version: 1
+
+id: REQ-000004
+slug: fix-p1-docs-gaps
+title: Dọn 4 lỗ hổng tài liệu/metadata P1 sau REQ-000003
+risk: low
+status: awaiting_user_review
+
+artifacts:
+  raw: raw.md
+  discovery: discovery.md
+  analysis: analysis.md
+  requirements: requirements.md
+  design: design.md
+  tasks: tasks.md
+  acceptance: acceptance.md
+  spec_review: spec-review.md
+
+decisions: []
+
+validation:
+  status: passed
+  reviewed_at: "2026-12-23T09:30:00Z"
+  blockers: []
+  warnings:
+    - "manifest.yaml.status nen dong bo voi Status: ready cua requirements.md/tasks.md/acceptance.md (da dong bo o lan ghi nay)"
+
+approval:
+  spec_package:
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-23T09:45:00Z"
+  develop:
+    status: not_required
+    approved_by: null
+    approved_at: null
+  user_review:
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-23T12:00:00Z"
+  deploy:
+    status: not_required
+    approved_by: null
+    approved_at: null
+
+execution:
+  current_task: null
+  completed_tasks:
+    - TASK-001
+    - TASK-002
+    - TASK-003
+    - TASK-004
+  blocked_tasks: []
+  attempts:
+    TASK-001: 1
+    TASK-002: 1
+    TASK-003: 1
+    TASK-004: 1
+  last_activity_at: "2026-12-23T11:20:00Z"
+  last_activity_by: reviewer
+
+review:
+  status: passed
+  current_task: TASK-004
+  blockers: []
+  warnings:
+    - "TASK-001 MINOR: van ban thuc te dai hon van thiet ke goc (them ve 'never performed by this role'); PM da waive va dong bo lai design.md cho khop."
+    - "TASK-003 MINOR: van phong muc Path resolution khong dong nhat giua grill-me (bien docs_root) va deploy/specification-synthesizer (snippet goc design.md); hanh vi tuong duong, PM da waive."
+  reviewed_at: "2026-12-23T11:20:00Z"
+
+qa:
+  unit_test: passed
+  system_test: not_required
+  uat: not_required
+  converge: passed
+  attempts: 1
+  blockers: []
+  last_run_at: "2026-12-23T11:40:00Z"
+
+git:
+  working_branch: fix/REQ-000004-fix-p1-docs-gaps
+  branch_guard_status: done
+  commits: {}

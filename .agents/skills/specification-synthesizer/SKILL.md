@@ -41,6 +41,17 @@ Every generated document should be understandable by someone who has never read 
 
 ---
 
+### Path resolution (spec_config override)
+Follow contract § 5.9:
+- Read `.agents/configs/spec_config.json`.
+- If file exists, JSON valid, and `override == true`:
+  - Validate `project` is non-empty string; if empty -> fail with `PROJECT_NOT_SET`.
+  - Validate `path` exists and is accessible; if invalid -> fail with `CONFIG_PATH_INVALID`.
+  - Resolve the Spec Package root at `<path>/<project>/tasks/` instead of `docs/tasks/`.
+- Otherwise, resolve at `docs/tasks/` (default, in-repo).
+
+---
+
 # Execution Modes
 
 Automatically determine the execution mode from the user's request.
@@ -79,8 +90,10 @@ Generate a complete Specification Package.
 
 ### Output Location
 
+Spec Package root đã resolve ở trên, under:
+
 ```
-docs/tasks/REQ-<NNNNNN>-<slug>/
+REQ-<NNNNNN>-<slug>/
 ```
 
 Typical generated artifacts:
@@ -140,8 +153,10 @@ Then:
 
 ### Default Output
 
+Spec Package root đã resolve ở trên, under:
+
 ```
-docs/tasks/REQ-<NNNNNN>-<slug>/summary/
+REQ-<NNNNNN>-<slug>/summary/
 ```
 
 Possible generated documents include:
@@ -194,10 +209,10 @@ If a Specification Package contains conflicting information, preserve the confli
 Unless the user explicitly requests otherwise:
 
 - Generate all applicable synthesized documents.
-- Save them under:
+- Save them under (Spec Package root đã resolve ở trên):
 
 ```
-docs/tasks/REQ-<NNNNNN>-<slug>/summary/
+REQ-<NNNNNN>-<slug>/summary/
 ```
 
 If the user explicitly requests only certain documents, generate only those.

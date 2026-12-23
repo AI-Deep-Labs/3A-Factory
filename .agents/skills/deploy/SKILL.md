@@ -10,6 +10,15 @@ argument-hint: "[REQ-<NNNNNN>-<slug> or package path] [dev|staging|production]"
 ## Purpose
 Execute an **explicit** user deploy request after the package is `done` and deploy approval is recorded.
 
+### Path resolution (spec_config override)
+Follow contract § 5.9:
+- Read `.agents/configs/spec_config.json`.
+- If file exists, JSON valid, and `override == true`:
+  - Validate `project` is non-empty string; if empty -> fail with `PROJECT_NOT_SET`.
+  - Validate `path` exists and is accessible; if invalid -> fail with `CONFIG_PATH_INVALID`.
+  - Resolve the Spec Package root at `<path>/<project>/tasks/` instead of `docs/tasks/`.
+- Otherwise, resolve at `docs/tasks/` (default, in-repo).
+
 ## Gate
 1. Run only when the user **explicitly** requests deploy — never from `project-manager` auto-flow.
 2. Do not treat `APPROVED_USER_REVIEW` or `APPROVED_SPEC_PACKAGE` as deploy approval.
@@ -36,13 +45,13 @@ approval:
 ```
 
 ## Process
-1. Resolve Spec Package under `docs/tasks/`.
+1. Resolve Spec Package root theo mục Path resolution ở trên.
 2. Confirm env + gates (except deploy approval — prompt if missing).
 3. If `approval.deploy.status != approved`, ask deploy confirmation question; parse natural language or token; on reject → stop.
 4. List deploy order from design/tasks/analysis.
 5. Prepare rollback per step.
 6. Execute via project conventions.
-7. Write `docs/tasks/<PACKAGE>/release/release-notes.md`.
+7. Write `<PACKAGE>/release/release-notes.md` under the Spec Package root đã resolve ở trên.
 8. Follow "After deploy: package files".
 
 ## After deploy: package files
@@ -71,4 +80,4 @@ Print result token, the package files written, and the commit question. Never au
 - Project deploy notes
 
 ## Output contract
-Release notes under `docs/tasks/<PACKAGE>/release/release-notes.md` + deploy result summary.
+Release notes under `<PACKAGE>/release/release-notes.md` (Spec Package root đã resolve ở trên) + deploy result summary.

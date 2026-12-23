@@ -67,6 +67,7 @@
 
 ## Release Safety
 
+- [ ] Nếu ma trận Node trong `ci.yml`/`publish-npm.yml` thay đổi, required status checks trên GitHub (Settings → Branches → Branch protection rules) đã được cập nhật theo tên check mới (ví dụ `Build, Test, Validate (18)`, `Build, Test, Validate (20)`), nếu không PR hợp lệ sẽ không merge được dù CI xanh
 - [x] Version `3.2.3`
 - [x] Publish content correct (`npm pack --dry-run`)
 - [x] No secrets in bundle
