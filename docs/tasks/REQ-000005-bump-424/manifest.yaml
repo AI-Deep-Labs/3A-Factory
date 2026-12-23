@@ -4,7 +4,7 @@ id: REQ-000005
 slug: bump-424
 title: Nâng phiên bản 4.2.3 → 4.2.4 (npm registry đã có 4.2.3)
 risk: low
-status: implementing
+status: done
 
 artifacts:
   raw: raw.md
@@ -35,9 +35,9 @@ approval:
     approved_by: null
     approved_at: null
   user_review:
-    status: pending
-    approved_by: null
-    approved_at: null
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-23T10:09:53Z"
   deploy:
     status: not_required
     approved_by: null
@@ -63,13 +63,13 @@ review:
   reviewed_at: "2026-12-23T13:05:00Z"
 
 qa:
-  unit_test: pending
+  unit_test: passed
   system_test: not_required
   uat: not_required
-  converge: pending
-  attempts: 0
+  converge: passed
+  attempts: 1
   blockers: []
-  last_run_at: null
+  last_run_at: "2026-12-23T13:20:00Z"
 
 git:
   working_branch: fix/REQ-000005-bump-424

@@ -51,4 +51,4 @@
 
 - `node scripts/validation/validate-all.js` → `ALL_PASSED`.
 - `npm pack --dry-run` → `3a-factory@4.2.4`.
-- `grep -rn "4\.2\.3"` ngoài `docs/tasks/`, `release-notes/4.2.3.md`, `docs/architecture/publish-npm.md`, `tests/branch-guard.test.js`, `dist/` → không còn kết quả.
+- `grep -rn "4\.2\.3"` ngoài `docs/tasks/`, `release-notes/4.2.3.md`, `docs/architecture/publish-npm.md`, `tests/branch-guard.test.js`, `dist/` → không còn kết quả, **trừ** các tham chiếu lịch sử hợp lệ nằm ngay trong `README.md` (link `- [Release notes 4.2.3](release-notes/4.2.3.md)`), `CHANGELOG.md` (mục `## [4.2.3]` cũ, cố ý giữ nguyên theo FR-001/BR-001) và `release-notes/4.2.4.md` (câu so sánh "so với 4.2.3"), vì các dòng này được DES-DOC-001/DES-DOC-002 yêu cầu giữ nguyên, không phải version hiện tại.
