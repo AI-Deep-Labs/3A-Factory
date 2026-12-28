@@ -1,7 +1,7 @@
 # 3a-factory
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-4.2.4-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-4.3.0-blue.svg)](package.json)
 
 **3A-Factory** là bộ workflow template cho AI Agent (Claude Code, Gemini CLI, Cursor) nhằm vận hành vòng đời phát triển phần mềm theo kiến trúc **Feature-local Spec Package** (SDLC greenfield).
 
@@ -89,7 +89,7 @@ Mô tả yêu cầu tự nhiên (Auto-intake) / `/project-manager`
 
 ## Commands (Lệnh cho Người Dùng)
 
-Bộ cài gồm 23 skill, 9 tệp command (8 lệnh slash và rule `ai-workflow`) và 6 persona subagent.
+Bộ cài gồm 25 skill, 11 tệp command (10 lệnh slash và rule `ai-workflow`) và 6 persona subagent.
 
 Người dùng chỉ cần tương tác qua các **Entry Point & Utility Commands** dưới đây. Toàn bộ các bước kỹ thuật nội bộ (như viết spec, chia task, code, review) đều do `project-manager` gọi dưới dạng Native Tools.
 
@@ -102,7 +102,20 @@ Người dùng chỉ cần tương tác qua các **Entry Point & Utility Command
 /qa-issues                 # Mở danh sách theo dõi QA Issues
 /specification-synthesizer # Phân tách, hợp nhất tài liệu Spec bằng cấu trúc Declarative
 /grill-me                  # Yêu cầu Agent chất vấn người dùng để làm rõ yêu cầu
+/build-docs-sdd            # Khảo sát codebase → Tài liệu Thiết kế Giải pháp (nội bộ)
+/build-docs-api-spec       # Tài liệu Đặc tả Tích hợp / API Specification (gửi đối tác)
 ```
+
+### Tài liệu kỹ thuật (nằm ngoài pipeline)
+
+Hai lệnh `build-docs-*` biên soạn tài liệu dài từ chính source code. Chúng là utility giống `/handoff` và `/qa-issues`: không mở Spec Package, không ghi `manifest.yaml`, không đổi state REQ, và **không sửa code**.
+
+| Lệnh | Tài liệu | Người đọc | Tên file mặc định |
+|---|---|---|---|
+| `/build-docs-sdd` | Solution Design Document — hệ thống hiện đang được hiện thực **như thế nào** | Chỉ nội bộ | `<chủ-đề>-solution-design.md` |
+| `/build-docs-api-spec` | Đặc tả Tích hợp / API Specification — hai hệ thống trao đổi **cái gì** | Nội bộ **và** đối tác | `<chủ-đề>-integration-api-specification.md` |
+
+Cả hai lấy thư mục đích từ `.agents/configs/spec_config.json` (mặc định `docs/`, hoặc `docs/tasks/<REQ-slug>/` khi tài liệu thuộc một REQ đang mở) và tuân thủ chuẩn sơ đồ chung tại `.agents/rules/mermaid-diagram-standards.md`. Phát hiện nào cần sửa code thì báo lại cho người dùng để mở REQ qua `project-manager`.
 
 ## Approval gates
 
@@ -134,6 +147,7 @@ Tại mỗi gate, agent **hỏi xác nhận**; user trả lời có/không, đ�
 - [Approvals](docs/approvals.md)
 - [Breaking changes](BREAKING-CHANGES.md)
 - [Changelog](CHANGELOG.md)
+- [Release notes 4.3.0](release-notes/4.3.0.md)
 - [Release notes 4.2.4](release-notes/4.2.4.md)
 - [Release notes 4.2.3](release-notes/4.2.3.md)
 - [Release notes 4.2.2](release-notes/4.2.2.md)

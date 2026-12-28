@@ -8,6 +8,18 @@ function tomlQuote(value) {
   return String(value || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
 
+/**
+ * Body of a TOML multi-line basic string ("""...""").
+ * A backslash starts an escape sequence there, so a literal backslash in the skill body
+ * (regex examples, embedded scripts) must be doubled or the file no longer parses.
+ * Single and double quotes are legal inside; only three in a row would close the string.
+ */
+function tomlMultiline(value) {
+  return String(value || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/"""/g, '""\\"');
+}
+
 function parseCommandFile(content) {
   const normalized = String(content).replace(/\r\n/g, '\n');
   if (!normalized.startsWith('---\n')) {
@@ -66,7 +78,7 @@ function emitClaudeCommand(cmd) {
 
 function emitGeminiCommand(cmd) {
   const body = cmd.body || '';
-  const prompt = body ? `${body}\nArguments: {{args}}` : 'Arguments: {{args}}';
+  const prompt = body ? `${tomlMultiline(body)}\nArguments: {{args}}` : 'Arguments: {{args}}';
   return `description = "${tomlQuote(cmd.description)}"\nprompt = """\n${prompt}\n"""\n`;
 }
 
@@ -91,5 +103,6 @@ module.exports = {
   emitGeminiCommand,
   emitCursorRule,
   yamlQuote,
-  tomlQuote
+  tomlQuote,
+  tomlMultiline
 };

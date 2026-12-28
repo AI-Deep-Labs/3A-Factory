@@ -428,3 +428,73 @@ describe('installer preserves spec_config.json (FR-004, DES-API-002)', () => {
     }
   });
 });
+
+/**
+ * Documentation skills (4.3.0): `build-docs-sdd` and `build-docs-api-spec` are utility skills
+ * outside the Spec Package pipeline. They are the first skills whose body carries literal
+ * backslashes (regex examples, an embedded validator script), which is why the Gemini adapter
+ * has to escape them — a lone backslash makes the TOML file unparseable.
+ */
+describe('documentation skills', () => {
+  const DOC_SKILLS = ['build-docs-sdd', 'build-docs-api-spec'];
+
+  it('ships a skill body, a command file and the shared diagram rule', () => {
+    for (const name of DOC_SKILLS) {
+      assert.ok(fs.existsSync(path.join(ROOT, `.agents/skills/${name}/SKILL.md`)), `${name}: SKILL.md`);
+      assert.ok(fs.existsSync(path.join(ROOT, `.agents/commands/${name}.md`)), `${name}: command file`);
+    }
+    assert.ok(fs.existsSync(path.join(ROOT, '.agents/rules/mermaid-diagram-standards.md')));
+  });
+
+  it('both skills point at the shared diagram rule instead of a private copy', () => {
+    for (const name of DOC_SKILLS) {
+      const body = fs.readFileSync(path.join(ROOT, `.agents/skills/${name}/SKILL.md`), 'utf8');
+      assert.match(body, /\.agents\/rules\/mermaid-diagram-standards\.md/, `${name}: rule pointer`);
+    }
+  });
+
+  it('project-manager does not route them and the Intent gate keeps PM closed', () => {
+    const pm = fs.readFileSync(path.join(ROOT, '.agents/skills/project-manager/SKILL.md'), 'utf8');
+    const unrouted = /Skills PM does not route[^\n]*/.exec(pm);
+    assert.ok(unrouted, 'PM "does not route" line');
+    for (const name of DOC_SKILLS) assert.ok(unrouted[0].includes(`\`${name}\``), `${name} unrouted`);
+    assert.match(pm, /\| `documentation` —/);
+  });
+
+  it('installs an entry point for every agent', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '3a-docskills-'));
+    try {
+      const report = JSON.parse(install(tmp, ['--agent=all', '--apply']));
+      assert.equal(report.result, 'INSTALL_PASSED');
+      for (const name of DOC_SKILLS) {
+        for (const rel of [
+          `.agents/skills/${name}/SKILL.md`,
+          `.claude/skills/${name}/SKILL.md`,
+          `.claude/commands/${name}.md`,
+          `.gemini/commands/${name}.toml`,
+          `.cursor/rules/${name}.mdc`
+        ]) {
+          assert.ok(fs.existsSync(path.join(tmp, rel)), `missing ${rel}`);
+        }
+      }
+      assert.ok(fs.existsSync(path.join(tmp, '.agents/rules/mermaid-diagram-standards.md')));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('emits Gemini TOML whose body has no lone backslash and decodes back to the source', () => {
+    const { parseCommandFile, emitGeminiCommand } = require(
+      path.join(ROOT, 'scripts/install/command-adapters.js')
+    );
+    for (const name of DOC_SKILLS) {
+      const src = fs.readFileSync(path.join(ROOT, `.agents/commands/${name}.md`), 'utf8');
+      const cmd = parseCommandFile(src);
+      const toml = emitGeminiCommand(cmd);
+      const body = toml.slice(toml.indexOf('"""') + 3, toml.lastIndexOf('"""'));
+      assert.equal([...body.matchAll(/(?<!\\)\\(?!\\)/g)].length, 0, `${name}: lone backslash in TOML`);
+      assert.doesNotMatch(body, /(?<!")"{3}/, `${name}: unescaped triple quote`);
+      assert.ok(body.includes(cmd.body.replace(/\\/g, '\\\\')), `${name}: body not carried through`);
+    }
+  });
+});

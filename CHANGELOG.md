@@ -5,6 +5,34 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.3.0] - 2026-12-25
+
+Bổ sung hai skill biên soạn tài liệu kỹ thuật dùng chung cho mọi agent (`build-docs-sdd`, `build-docs-api-spec`). Bản minor, tương thích ngược hoàn toàn: không đổi contract, schema, state machine hay approval gate. Chi tiết, cách nâng cấp và cảnh báo rollback: `release-notes/4.3.0.md`.
+
+### Added
+- **`build-docs-sdd`** (`.agents/skills/build-docs-sdd/SKILL.md` + `.agents/commands/build-docs-sdd.md`): khảo sát source code thực tế (đơn hoặc đa repo) để biên soạn **Solution Design Document** tiếng Việt có dẫn chứng `file/class/method`, phân loại mức độ chắc chắn ✅ / 🔶 / ⚠️, ghi cả bằng chứng phủ định, rà dead code; hoặc chuẩn hóa sơ đồ Mermaid trong tài liệu Markdown có sẵn mà giữ nguyên 100% văn bản.
+- **`build-docs-api-spec`** (`.agents/skills/build-docs-api-spec/SKILL.md` + `.agents/commands/build-docs-api-spec.md`): biên soạn mới hoặc rà soát độ lệch (drift audit) **Tài liệu Đặc tả Tích hợp / API Specification** đối ngoại; phân loại endpoint đối ngoại / nội bộ / đã chết; quy tắc bảng quyết định trạng thái có thứ tự ưu tiên; quét bảo mật bắt buộc trước khi trả kết quả.
+- **`.agents/rules/mermaid-diagram-standards.md`**: nguồn chuẩn duy nhất về sơ đồ Mermaid (giới hạn 12–15 node, gộp mũi tên cùng chiều, cấm URL dài trên mũi tên, `layout: elk` + `curve: stepAfter`, bảng màu pastel theo zone, `autonumber` + `box` cho sequence, bảng các lỗi cú pháp hay mắc, bắt buộc validate bằng `mermaid.parse()`). Cả hai skill trỏ về đúng tệp này thay vì nhân bản nội dung.
+- Entry point cho từng agent sinh từ `.agents/commands/`: `.claude/skills` + `.claude/commands` (Claude Code), `.gemini/commands/*.toml` (Gemini CLI), `.cursor/rules/*.mdc` (Cursor); agent khác đọc trực tiếp `.agents/`.
+- **Release notes**: `release-notes/4.3.0.md`.
+
+### Changed
+- **Intent gate**: thêm nhánh `documentation` — yêu cầu chỉ để viết hoặc cập nhật tài liệu **không** mở `project-manager` (`AGENTS.md`, `.agents/skills/project-manager/SKILL.md`, `.agents/commands/project-manager.md`, `.agents/commands/ai-workflow.md`).
+- `AGENTS.md`: mục mới **Documentation skills (outside the pipeline)**; số lượng cập nhật thành 25 skill và 11 tệp command (10 lệnh slash + rule `ai-workflow`).
+- `scripts/build.js`: `REQUIRED_ARTIFACTS` gồm hai skill, hai command và tệp rule mới.
+- `scripts/validation/index.js`: `REQUIRED_COMMANDS` của adapter parity gồm `build-docs-sdd` và `build-docs-api-spec`.
+- `README.md`, `docs/commands.md`, `docs/workflow.md`, `docs/approvals.md`: tài liệu hai lệnh mới và đồng bộ số phiên bản `4.2.4` → `4.3.0`.
+
+### Fixed
+- **Adapter Gemini (`scripts/install/command-adapters.js`)**: thân command giờ được escape dấu `\` trước khi nhúng vào chuỗi multi-line TOML (`"""…"""`). Trước đây một dấu `\` đơn trong thân skill (mẫu regex, script nhúng) làm tệp `.toml` sinh ra không parse được, hoặc bị TOML giải mã nhầm `\n` thành xuống dòng thật làm hỏng đoạn script. Hai skill mới là trường hợp đầu tiên chạm vào lỗi này; các command cũ không có dấu `\` nên đầu ra của chúng không đổi.
+- Installer copy `.agents/rules/mermaid-diagram-standards.md` (trước đó `sharedFiles` chỉ liệt kê `agent-mode.md`, nên tệp rule mới sẽ bị bỏ sót khi cài).
+
+### Known limitations
+- Hai skill biên soạn tài liệu nằm ngoài pipeline nên **không** có gate phê duyệt riêng; người dùng tự quyết định khi nào phát hành bản API Spec mới cho đối tác.
+- Script validate sơ đồ nhúng trong skill cần cài `mermaid@11`, `@mermaid-js/layout-elk`, `jsdom` tại chỗ; môi trường không có mạng sẽ không chạy được và skill phải nói rõ sơ đồ chưa được validate.
+- Chất lượng tài liệu sinh ra và độ chính xác khi skill tự kích hoạt (khớp `description`) chưa được chứng minh bằng test tự động.
+- ST-005 (chạy thật trên Node 18) vẫn chưa được xác minh.
+
 ## [4.2.4] - 2026-12-23
 
 Bản chỉ đổi số phiên bản để publish được lên npm, vì npm registry đã có sẵn gói `4.2.3` (không thể publish trùng version). Không có thay đổi hành vi nào khác so với 4.2.3. Chi tiết: `release-notes/4.2.4.md`.
