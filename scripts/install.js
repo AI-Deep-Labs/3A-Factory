@@ -370,6 +370,10 @@ const sharedFiles = [
     dest: '.agents/rules/agent-mode.md'
   },
   {
+    src: '.agents/rules/mermaid-diagram-standards.md',
+    dest: '.agents/rules/mermaid-diagram-standards.md'
+  },
+  {
     src: '.agents/schemas/spec-package-manifest.schema.json',
     dest: '.agents/schemas/spec-package-manifest.schema.json'
   },

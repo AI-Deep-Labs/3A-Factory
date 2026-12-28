@@ -89,6 +89,7 @@ If any marker is missing → `ONBOARDING_REQUIRED` → read `.agents/skills/onbo
 | Continue an existing REQ / `docs/tasks/…` path | Meta questions about tooling (unless user asks to run the workflow) |
 | Approval reply at an **active** gate (yes/no, có/không, `APPROVED_*`) | User already invoked a step slash (`/triage`, `/develop`, `/qa`, `/deploy`, `/qa-issues`, …) — that skill owns the turn |
 | | User explicitly asks to bypass the workflow |
+| | Documentation only — author or refresh a solution design document / partner API specification (`build-docs-sdd`, `build-docs-api-spec`) |
 | | Ambiguous → ask one yes/no (open Spec Package vs answer only); do not triage until they choose workflow |
 
 ### After routing (Intent matched)
@@ -144,8 +145,9 @@ When the turn is lifecycle / continue-REQ / approval / `/project-manager` / alre
 
 ## Skills & Tool Mapping
 
-- `.agents/skills/<name>/SKILL.md`: Workflow + utility skill bodies (23 skills)
-- `.agents/commands/<name>.md`: Canonical command files (9 command files: 8 slash commands for entry points and utilities, plus the `ai-workflow` rule)
+- `.agents/skills/<name>/SKILL.md`: Workflow + utility skill bodies (25 skills)
+- `.agents/commands/<name>.md`: Canonical command files (11 command files: 10 slash commands for entry points and utilities, plus the `ai-workflow` rule)
+- `.agents/rules/mermaid-diagram-standards.md`: diagram standard shared by the documentation skills (single source — both point at this file)
 
 | Tool | Native files | Notes |
 |---|---|---|
@@ -154,9 +156,20 @@ When the turn is lifecycle / continue-REQ / approval / `/project-manager` / alre
 | Cursor | `.cursor/rules/*.mdc` + `ai-workflow.mdc`; skill body in `.agents/skills` | Requestable rules; no `.cursor/skills` mirror |
 
 
+## Documentation skills (outside the pipeline)
+
+`build-docs-sdd` and `build-docs-api-spec` author long-form documents from the codebase. They are utility skills like `handoff` and `qa-issues`: no Spec Package, no `manifest.yaml`, no REQ state, and no application code changes. A request that only asks for a document does **not** open PM.
+
+| Skill | Document | Readers | Output name |
+|---|---|---|---|
+| `build-docs-sdd` | Solution Design Document — how the system is implemented today | Internal only | `<topic>-solution-design.md` |
+| `build-docs-api-spec` | Integration / API Specification — what two systems exchange | Internal **and** the partner | `<topic>-integration-api-specification.md` |
+
+Both resolve the output directory from `.agents/configs/spec_config.json` (`docs/` by default, `docs/tasks/<REQ-slug>/` when the document belongs to an open REQ) and both follow `.agents/rules/mermaid-diagram-standards.md`. A finding that needs a code change is reported to the user, who opens a REQ through `project-manager`; these skills never edit application code, never commit, never push, never merge.
+
 ## Language
 
-- Skill/rule/template instructions: **English**.
+- Skill/rule/template instructions: **English**. The two documentation skills keep Vietnamese guidance, because the documents they produce are Vietnamese; their trigger keywords are bilingual.
 - Generated artifact bodies (`docs/tasks/`, docs content): **Vietnamese**; IDs/status tokens: **English**.
 
 ## Naming & id allocation

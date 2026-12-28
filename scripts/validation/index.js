@@ -335,7 +335,7 @@ function validateAdapterParity() {
       if (!text.includes(needle)) details.push(`${marker}: missing ${needle}`);
     }
   }
-  const REQUIRED_COMMANDS = ['deploy', 'grill-me', 'project-manager', 'onboarding', 'handoff', 'caveman', 'qa-issues', 'specification-synthesizer'];
+  const REQUIRED_COMMANDS = ['deploy', 'grill-me', 'project-manager', 'onboarding', 'handoff', 'caveman', 'qa-issues', 'specification-synthesizer', 'build-docs-sdd', 'build-docs-api-spec'];
   for (const skill of REQUIRED_SKILLS) {
     if (!exists(skillPath(skill))) details.push(`missing skill ${skill}`);
   }

@@ -27,7 +27,8 @@ Gemini-specific:
 - **Auto-intake**: in an onboarded repo, ANY natural language request modifying code (feature/bug/change/tweak) MUST trigger `project-manager`. There are NO exceptions for "small tasks". Q&A / explain code / step slash → do **not** open PM.
 - **Approvals**: confirmation questions at each gate; natural language or `APPROVED_*` tokens — contract § 5.4.1
 - **`/project-manager`**: mandatory PM mode — fully execute skill § Slash invocation (mandatory)
-- Utility slashes: `/onboarding`, `/handoff`, `/caveman`, `/specification-synthesizer`, `/qa-issues`
+- Utility slashes: `/onboarding`, `/handoff`, `/caveman`, `/specification-synthesizer`, `/qa-issues`, `/build-docs-sdd`, `/build-docs-api-spec`
+- **Documentation skills**: `/build-docs-sdd` (internal Solution Design Document) and `/build-docs-api-spec` (partner API Specification) run outside the Spec Package pipeline — no manifest, no REQ state, no code edits. A request only for a document does **not** open PM (see `AGENTS.md` § Documentation skills).
 
 **CRITICAL TOOL INVARIANT**: The Root Agent is STRICTLY FORBIDDEN from using any file-edit capability or shell commands to edit application code directly. All code edits MUST be delegated to the `developer` subagent after creating an `APPROVED_SPEC_PACKAGE`. Platform tool names live only in `.agents/rules/agent-mode.md`.
 

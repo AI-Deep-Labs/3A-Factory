@@ -56,6 +56,7 @@ See `AGENTS.md` § Auto-intake for the full contract (Intent gate).
 - **Not onboarded** (missing `AGENTS.md`, `.agents/contracts/spec-package.md`, or `docs/`) → read `.agents/skills/onboarding/SKILL.md`
 - **Onboarded** + Intent `lifecycle` / `continue_req` / `approval_reply` → read and execute `.agents/skills/project-manager/SKILL.md` — PM routes by `manifest.status` (no `/project-manager` required)
 - Q&A / explain code / step slash / bypass → do **not** open PM
+- Documentation only (solution design document, partner API specification) → `build-docs-sdd` / `build-docs-api-spec`; do **not** open PM
 - Slash commands remain manual overrides
 - **`/project-manager`**: mandatory PM mode — fully execute `.agents/skills/project-manager/SKILL.md` § Slash invocation (mandatory); no skipping workflow phases
 

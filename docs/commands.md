@@ -1,6 +1,6 @@
 # Command Reference
 
-Chỉ document slash commands có trong `.agents/commands/`. Version **4.2.4**. Không có `/plan`.
+Chỉ document slash commands có trong `.agents/commands/`. Version **4.3.0**. Không có `/plan`.
 
 **Nguồn authoring:** `.agents/commands/<name>.md` → installer emit `.cursor/rules/*.mdc`, `.claude/commands/*.md`, `.gemini/commands/*.toml`.
 
@@ -306,3 +306,39 @@ Chỉ document slash commands có trong `.agents/commands/`. Version **4.2.4**. 
 | `/caveman` | Brainstorm nhanh trước khi formalize spec |
 | `/specification-synthesizer` | Tổng hợp design doc từ artifacts hiện có |
 | `/qa-issues` | Ghi QA issues vào `docs/misc/` khi user reject review |
+| `/build-docs-sdd` | Khảo sát codebase → Solution Design Document (nội bộ); hoặc chuẩn hóa sơ đồ Mermaid trong tài liệu có sẵn |
+| `/build-docs-api-spec` | Biên soạn / rà soát Tài liệu Đặc tả Tích hợp (API Specification) gửi đối tác |
+
+---
+
+## `/build-docs-sdd`
+
+| Field | Content |
+|---|---|
+| Purpose | Khảo sát source code thực tế (đơn hoặc đa repo) → Solution Design Document tiếng Việt có dẫn chứng `file/class/method`; hoặc chuẩn hóa sơ đồ Mermaid trong tài liệu Markdown có sẵn |
+| When to use | Cần ảnh chụp hiện trạng kiến trúc / luồng nghiệp vụ, không phải thiết kế cho một thay đổi sắp làm |
+| Inputs | Repo + branch cần khảo sát, hoặc đường dẫn tài liệu cần chuẩn hóa sơ đồ |
+| Outputs | `<chủ-đề>-solution-design.md` + danh sách rủi ro `R-nn` và câu hỏi mở `Q-nn` |
+| Artifacts changed | Chỉ file tài liệu; **không** đụng `manifest.yaml`, **không** đụng code |
+| Manifest transitions | Không có — nằm ngoài pipeline |
+| Approval required | No |
+| Failure states | Không ở trong repo Git; không xác định được branch/commit; không validate được sơ đồ (phải nói rõ với user) |
+| Stop condition | Tài liệu đã lưu, sơ đồ in `ALL n BLOCKS VALID`, đã báo đường dẫn và rủi ro `P0` |
+| Example | `/build-docs-sdd khảo sát luồng tích hợp đối tác trên branch hiện tại` |
+
+---
+
+## `/build-docs-api-spec`
+
+| Field | Content |
+|---|---|
+| Purpose | Biên soạn mới (Mode A) hoặc rà soát độ lệch so với code (Mode B) Tài liệu Đặc tả Tích hợp dùng chung với đối tác |
+| When to use | Cần hợp đồng kỹ thuật song phương, hoặc nghi ngờ tài liệu đã lệch so với code |
+| Inputs | Phạm vi tích hợp / tên đối tác, hoặc đường dẫn tài liệu cần rà soát |
+| Outputs | `<chủ-đề>-integration-api-specification.md` + bảng Change Log `C-nn` kèm mức tác động với đối tác |
+| Artifacts changed | Chỉ file tài liệu; **không** đụng `manifest.yaml`, **không** đụng code |
+| Manifest transitions | Không có — nằm ngoài pipeline |
+| Approval required | No (việc phát hành bản mới cho đối tác do user quyết định; agent không gửi đi đâu) |
+| Failure states | Không có mốc commit để đối chiếu; quét bảo mật còn kết quả chưa rà tay → không trả tài liệu |
+| Stop condition | Tài liệu đã lưu, sơ đồ hợp lệ, quét bảo mật sạch, đã báo các điểm lệch loại **Sai** / **Tác động Cao** |
+| Example | `/build-docs-api-spec rà soát lại tài liệu đặc tả theo code mới nhất` |

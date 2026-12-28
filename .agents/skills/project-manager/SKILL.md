@@ -1,6 +1,6 @@
 ---
 name: project-manager
-description: "AUTO-ACTIVATE in an onboarded repo (AGENTS.md + .agents/contracts/spec-package.md + docs/) when the user describes a new engineering lifecycle request in natural language instead of a slash command: feature, bug, change, enhancement; continues an existing REQ / docs/tasks/ path; or replies to an active approval gate (yes/no, có/không, APPROVED_*). Trigger examples: pasted customer email; 'khách muốn…'; 'cần thêm tính năng…'; 'có bug…'; 'sếp yêu cầu đổi…'; 'tiếp tục REQ-000012…'; 'làm tiếp package docs/tasks/REQ-…'. DO NOT activate when: pure Q&A; explain existing code; tooling/meta questions; user asks to bypass the workflow; OR user already invoked a step slash (/triage /grill-me /analyze /requirements /adr /design /tasks /acceptance /spec-review /spec /develop /review /qa /converge /deploy /qa-issues /onboarding /handoff /caveman /specification-synthesizer …) — those run exactly one step without project-manager. /project-manager alone still binds mandatory PM mode for the session. Routes triage→spec→APPROVED_SPEC_PACKAGE→task-by-task develop/review→qa→converge→APPROVED_USER_REVIEW. NEVER auto-deploy; deploy is explicit /deploy only."
+description: "AUTO-ACTIVATE in an onboarded repo (AGENTS.md + .agents/contracts/spec-package.md + docs/) when the user describes a new engineering lifecycle request in natural language instead of a slash command: feature, bug, change, enhancement; continues an existing REQ / docs/tasks/ path; or replies to an active approval gate (yes/no, có/không, APPROVED_*). Trigger examples: pasted customer email; 'khách muốn…'; 'cần thêm tính năng…'; 'có bug…'; 'sếp yêu cầu đổi…'; 'tiếp tục REQ-000012…'; 'làm tiếp package docs/tasks/REQ-…'. DO NOT activate when: pure Q&A; explain existing code; tooling/meta questions; a request only to author or refresh documentation (build-docs-sdd / build-docs-api-spec); user asks to bypass the workflow; OR user already invoked a step slash (/triage /grill-me /analyze /requirements /adr /design /tasks /acceptance /spec-review /spec /develop /review /qa /converge /deploy /qa-issues /onboarding /handoff /caveman /specification-synthesizer /build-docs-sdd /build-docs-api-spec …) — those run exactly one step without project-manager. /project-manager alone still binds mandatory PM mode for the session. Routes triage→spec→APPROVED_SPEC_PACKAGE→task-by-task develop/review→qa→converge→APPROVED_USER_REVIEW. NEVER auto-deploy; deploy is explicit /deploy only."
 argument-hint: "[requirement text or REQ-<NNNNNN>-<slug> or package path]"
 ---
 
@@ -42,6 +42,7 @@ Classify the user message:
 | `approval_reply` — confirm/reject at an **active** gate | Continue → PM (active gate only) |
 | `step_slash` — message is / primarily a workflow slash other than `/project-manager` | **Stop.** Do not run PM. Let that command/skill own the turn. The root agent keeps the PM role only to apply the skill's `manifest_patch` afterwards (contract § 5.10). |
 | `qa_explain` — pure Q&A, code explanation, ad-hoc review unrelated to a REQ | **Stop.** Answer normally. Do **not** force Spec Package. |
+| `documentation` — author or refresh a solution design document or a partner API specification; no product code changes | **Stop.** Let `build-docs-sdd` or `build-docs-api-spec` own the turn. Reopen PM only if the user then asks to change code. |
 | `meta_tooling` — how 3a-factory / skills work, unless the user asks to run the pipeline | **Stop.** Answer normally. |
 | `bypass` — user asks to skip the workflow | **Stop.** Honor; do not open/create a package. |
 | `ambiguous` — could be lifecycle or Q&A | Ask **one** yes/no: open Spec Package workflow, or answer only? Do not triage until they choose workflow. |
@@ -171,7 +172,7 @@ Follow contract § 5.9:
 | `rejected` / `superseded` / `cancelled` | — | stop | — |
 
 - `spec` run through PM only coordinates `adr`, `design`, `tasks`, `acceptance` and returns `SPEC_READY_FOR_REVIEW`; PM writes `status: validating`. `spec-review` then runs as its own step with the `reviewer`, so the review stays independent of the author.
-- Skills PM does not route and that need no subagent: `project-manager`, `onboarding`, `handoff`, `caveman`, `qa-issues`, `specification-synthesizer`.
+- Skills PM does not route and that need no subagent: `project-manager`, `onboarding`, `handoff`, `caveman`, `qa-issues`, `specification-synthesizer`, `build-docs-sdd`, `build-docs-api-spec`.
 - A REQ created by 4.2.2 has no `git` block: run the Branch step at the first continue when `git.branch_guard_status` is missing or not `done` / `not_applicable`, unless the package status is a stop state (`done`, `rejected`, `superseded`, `cancelled`).
 
 ## Manifest creation (after `triage`)

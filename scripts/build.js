@@ -46,6 +46,12 @@ const UTILITY_SKILLS = [
 
 
 
+// Documentation authoring skills (utility, outside the Spec Package pipeline).
+
+const DOC_SKILLS = ['build-docs-sdd', 'build-docs-api-spec'];
+
+
+
 const REQUIRED_ARTIFACTS = [
 
   'AGENTS.md',
@@ -55,6 +61,8 @@ const REQUIRED_ARTIFACTS = [
   'GEMINI.md',
 
   '.agents/rules/agent-mode.md',
+
+  '.agents/rules/mermaid-diagram-standards.md',
 
   '.agents/contracts/spec-package.md',
 
@@ -94,9 +102,13 @@ const REQUIRED_ARTIFACTS = [
 
   '.agents/commands/project-manager.md',
 
+  ...DOC_SKILLS.map((s) => `.agents/commands/${s}.md`),
+
   ...WORKFLOW_SKILLS.map((s) => `.agents/skills/${s}/SKILL.md`),
 
-  ...UTILITY_SKILLS.map((s) => `.agents/skills/${s}/SKILL.md`)
+  ...UTILITY_SKILLS.map((s) => `.agents/skills/${s}/SKILL.md`),
+
+  ...DOC_SKILLS.map((s) => `.agents/skills/${s}/SKILL.md`)
 
 ];
 
