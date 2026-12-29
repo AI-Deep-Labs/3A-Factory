@@ -876,7 +876,7 @@ Hai rule mới hoạt động, `validatePackageLayout` nhìn thấy `projects[]`
 
 ### TASK-014 — Ca kiểm thử mới cho `multi` (không sửa kỳ vọng ca cũ)
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: high
@@ -945,7 +945,7 @@ Hai nghĩa vụ chứng minh có ca tự động; kịch bản nghiệm thu 3 ki
 
 ### TASK-015 — Phát hành `4.4.0`
 
-- Status: draft
+- Status: review
 - Priority: must
 - Owner: `developer`
 - Risk: medium
