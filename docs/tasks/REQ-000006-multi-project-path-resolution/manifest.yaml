@@ -1,0 +1,82 @@
+schema_version: 1
+
+id: REQ-000006
+slug: multi-project-path-resolution
+title: "Refactor cơ chế path resolution hỗ trợ song song single-project và multi-project (monorepo)"
+risk: high
+status: reviewing
+
+artifacts:
+  raw: raw.md
+  discovery: discovery.md  # optional
+  analysis: analysis.md
+  requirements: requirements.md
+  design: design.md
+  tasks: tasks.md
+  acceptance: acceptance.md
+  spec_review: spec-review.md
+
+decisions:
+  - id: ADR-000002-multi-project-topology-and-scope-invariant
+    path: docs/decisions/ADR-000002-multi-project-topology-and-scope-invariant.md
+    status: Accepted
+
+validation:
+  status: passed
+  reviewed_at: "2026-12-29T02:05:00Z"
+  blockers: []
+  warnings:
+    - "spec-review round 4 PASSED (reviewer, independent). B-1..B-4 all closed; W-12 and Nit-A/B/C closed by a text-only pass (AC-014 clause + TASK-007 manual check; three stale strings). Baseline: validate-all ALL_PASSED 12/12, npm test 346 pass / 0 fail."
+    - "Matching strips allowlisted substrings then re-checks the remainder, so a second hardcode on an allowlisted line is still caught; a stale entry goes to notes (non-failing). Intersection verified independently: 17 docs/tasks/REQ- lines before, 13 rewritten + 4 allowlisted after, zero unaccounted."
+    - "Eight BA assumptions accepted by the reviewer; A-09 (git cwd rule) remains the only one rated High if wrong."
+    - "W-5 open for PM: tasks.md header and all 15 tasks are Status draft; 5.7 needs ready/in_progress after approval."
+    - "W-10 open for PM: risk high with approval.develop.status not_required - raised with the user at the spec gate."
+
+approval:
+  spec_package:
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-29T03:00:00Z"
+  develop:
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-29T03:00:00Z"
+  user_review:
+    status: pending
+    approved_by: null
+    approved_at: null
+  deploy:
+    status: pending
+    approved_by: null
+    approved_at: null
+
+execution:
+  current_task: TASK-001
+  completed_tasks: []
+  blocked_tasks: []
+  attempts: {}
+  last_activity_at: "2026-12-28T09:34:15Z"
+  last_activity_by: project-manager
+
+review:
+  status: passed
+  current_task: TASK-001
+  blockers: []
+  warnings:
+    - "TASK-001 review PASSED. Canonical block diffed byte-identical to design.md (31/31 lines). Both override==true branches carry the five contract bullets verbatim (checked via grep at both occurrences). single-mode behaviour diffed against git show v4.3.0 - unchanged in meaning. Four new tokens present in both section 5.8 and 5.9.5 with correct owners. projects[] validation rules match design. Section 5.1 allocation sentence adds scope only, formula unchanged. validate-all.js ALL_PASSED, npm test 10/10 suites green, no test file touched."
+    - "Non-blocking WARNING (reviewer item 10): the canonical block's self-referential sentence (mode multi determines target_project per 5.9.3, while itself inside 5.9.3) is copied byte-for-byte from the approved design.md block, so it is a pre-existing design artifact, not a TASK-001 defect. Noted for awareness; not fixed here since fixing it would break byte-identical-to-design requirement."
+  reviewed_at: "2026-12-29T03:30:00Z"
+
+qa:
+  unit_test: pending
+  system_test: pending
+  uat: pending
+  converge: pending
+  attempts: 0
+  blockers: []
+  last_run_at: null
+
+git:
+  working_branch: refactor/REQ-000006-multi-project-path-resolution
+  branch_guard_status: done
+  commits: {}                   # map of TASK-NNN → short commit hash (set after each review PASSED)

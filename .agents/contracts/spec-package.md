@@ -46,6 +46,8 @@ docs/tasks/
 - One feature ↔ one package.
 - Folder format: `REQ-<6 digits>-<kebab-case-slug>` (illustrative example only: `REQ-000001-example-feature` — **not** an allocated id).
 - The agent allocates real ids by taking the largest REQ number found in **both** the `docs/tasks/REQ-*` directory names **and** the local and remote-tracking branch names (those ending in `/REQ-<NNNNNN>-<slug>`), then applying `next = max + 1` (none → `000001`). A package committed only on an unmerged REQ branch is therefore never reused. Branch names come from `git for-each-ref "--format=%(refname)" refs/heads refs/remotes` (no `fetch` needed); outside a Git repo only directory names count. Same idea for ADR under `decisions/` / `docs/decisions/` (directories only). Ignore examples in this contract and other tooling files. No allocator script.
+- In `mode: "multi"` (§ 5.9), this same `next = max + 1` formula keeps running unchanged, but its scope is always the **repository of the REQ being allocated** — `target_project`'s own repo when `override == false`, or the repo holding the shared `docs_root` when `override == true` — never the workspace root (DES-ARCH-002).
+- These two cases produce two different numbering outcomes, stated here explicitly so it is never assumed either way: when `override == false`, every subproject has its own `docs_root` and therefore starts its own sequence at `REQ-000001` (the same id can legitimately recur across subprojects); when `override == true`, the whole workspace shares one `docs_root`, so REQ numbers run one flat sequence in creation order and the same id cannot recur across subprojects.
 - New feature artifacts **must** live inside the package.
 - Global project documentation may remain outside `docs/tasks/` (for example `docs/project_overview.md`).
 - Feature-specific ADR lives under `decisions/`.
@@ -377,6 +379,10 @@ Do not write new feature review/QA evidence under legacy `docs/reviews` or `docs
 | `CONFIG_MALFORMED` | user / platform engineer |
 | `PROJECT_NOT_SET` | onboarding / user |
 | `PROJECT_ALREADY_SET` | onboarding / user |
+| `PROJECTS_NOT_SET` | user / platform engineer |
+| `PROJECT_ROOT_INVALID` | user / platform engineer |
+| `TARGET_PROJECT_AMBIGUOUS` | user (PM asks) |
+| `CROSS_PROJECT_SPLIT_REQUIRED` | user (PM asks) |
 
 ---
 
@@ -391,8 +397,10 @@ All SDLC skills resolve the root directory for Spec Packages (`docs_root`) accor
   ```json
   {
     "override": false,
+    "mode": "single",
     "project": "",
-    "path": ""
+    "path": "",
+    "projects": []
   }
   ```
 
@@ -401,28 +409,61 @@ All SDLC skills resolve the root directory for Spec Packages (`docs_root`) accor
 | Field | Type | Description |
 |---|---|---|
 | `override` | boolean | `false` = repo-local storage (default). `true` = external knowledge repository path. |
+| `mode` | string | `"single"` (default) = one repository, today's behaviour, byte-identical. `"multi"` = the workspace holds several independent Git repositories, declared in `projects[]`. A missing key means `"single"` (§ 5.9.3 Compatibility defaults). |
 | `project` | string | Project identifier / namespace. Set once during initial onboarding. Strictly immutable once set. |
 | `path` | string | Base filesystem path for external knowledge repository. |
+| `projects` | array | Only meaningful when `mode == "multi"`. Each entry is `{ "name": string, "root": string }` identifying one subproject repository. A missing key means `[]` (§ 5.9.3 Compatibility defaults). See validity rules below. |
+
+#### 5.9.2.1 `projects[]` validity rules
+
+| Field | Rule | Violation → |
+|---|---|---|
+| `name` | Non-empty string; unique within `projects[]`; matches `^[a-z0-9]+(?:-[a-z0-9]+)*$` (same pattern as the manifest `slug`) so it is safe to embed in a Git branch name. | `PROJECT_ROOT_INVALID` |
+| `root` | Relative to the workspace root; uses `/`; must not contain `..`; must not start or end with `/`; must not be an absolute path (no leading `C:` or `/`); must not be `.`; may have multiple segments; no `root` may be a path prefix of another `root`; must exist and contain `.git`. | `PROJECT_ROOT_INVALID` |
+| `projects` empty or missing while `mode == "multi"` | — | `PROJECTS_NOT_SET` (this case only) |
+
+The "must exist and contain `.git`" rule is a direct consequence of the `multi` topology (§ 5.9.7) and also shields BR-006: a `root` that is not itself a Git repository would let a Git command running inside it escape upward into a parent repository.
 
 ### 5.9.3 Resolution algorithm
 
-When any skill needs to locate, read, or create a Spec Package:
+When any skill needs to locate, read, or create a Spec Package, resolve `docs_root` by following the canonical block below exactly. This copy, inside this contract, is the **source of truth**: every skill `SKILL.md` that carries the same block carries it byte-for-byte, and the drift check in `instruction-consistency.js` compares each skill's copy against this one, never against another skill's copy.
 
-1. Read `.agents/configs/spec_config.json`.
-2. **Default / Fallback evaluation**:
-   - If the file is missing,
-   - OR JSON parsing fails (`CONFIG_MALFORMED`),
-   - OR `override == false`:
-   - Set `docs_root = <repo_root>/docs/tasks/`.
-3. **Override evaluation (`override == true`)**:
-   - **Validate `project`**: Must be a non-empty string. If empty or not a string, halt with error token `PROJECT_NOT_SET`.
-   - **Validate `path`**: Must be a non-empty string, and the directory must exist and be accessible (readable/writable). If empty, non-existent, or inaccessible, halt with error token `CONFIG_PATH_INVALID`.
-   - **Standardize `path`**: Remove trailing slash (`/` or `\`).
-   - Set `docs_root = <path>/<project>/tasks/`.
-   - Ensure `<path>/<project>/tasks/` directory exists (create it recursively if not exists).
-4. **Package directory layout**:
-   - Package directory format: `docs_root/REQ-<NNNNNN>-<slug>/`
-   - Allocating IDs: take the largest REQ number from `docs_root/REQ-*` directory names **and** from local and remote-tracking branch names ending in `/REQ-<NNNNNN>-<slug>` (see § 5.1), then apply `next = max + 1` (none → `000001`).
+<!-- path-resolution:start -->
+### Path resolution (spec_config override)
+Follow contract § 5.9. Every skill that carries this block carries it byte-for-byte; do not reword it here.
+- Read `.agents/configs/spec_config.json`.
+- Compatibility defaults: a missing `mode` means `mode = "single"`; a missing `projects` means `projects = []`. A three-key config therefore resolves exactly as it did before `mode` existed.
+- Missing file, or JSON parse error (`CONFIG_MALFORMED`): treat it as `override == false`, `mode = "single"`, `projects = []`.
+- If `mode == "multi"` and `projects` is missing or empty -> fail with `PROJECTS_NOT_SET`.
+- If `mode == "multi"` and any `projects[]` entry breaks the validity rules of § 5.9.2 -> fail with `PROJECT_ROOT_INVALID`.
+- `mode == "single"`:
+  - If `override == true`:
+    - **Validate `project`**: Must be a non-empty string. If empty or not a string, halt with error token `PROJECT_NOT_SET`.
+    - **Validate `path`**: Must be a non-empty string, and the directory must exist and be accessible (readable/writable). If empty, non-existent, or inaccessible, halt with error token `CONFIG_PATH_INVALID`.
+    - **Standardize `path`**: Remove trailing slash (`/` or `\`).
+    - Set `docs_root = <path>/<project>/tasks/`.
+    - Ensure `<path>/<project>/tasks/` directory exists (create it recursively if not exists).
+  - Otherwise (`override == false`):
+    - Use default `docs_root = <repo_root>/docs/tasks/`.
+- `mode == "multi"`: determine `target_project` per § 5.9.3 (if it cannot be decided, ask one question and emit `TARGET_PROJECT_AMBIGUOUS`; never guess). `target_project` is still needed for the branch name and for the manifest `project` key even where it does not change `docs_root`. Then:
+  - If `override == true` (the five steps below are identical to `mode == "single"`, word for word):
+    - **Validate `project`**: Must be a non-empty string. If empty or not a string, halt with error token `PROJECT_NOT_SET`.
+    - **Validate `path`**: Must be a non-empty string, and the directory must exist and be accessible (readable/writable). If empty, non-existent, or inaccessible, halt with error token `CONFIG_PATH_INVALID`.
+    - **Standardize `path`**: Remove trailing slash (`/` or `\`).
+    - Set `docs_root = <path>/<project>/tasks/`.
+    - Ensure `<path>/<project>/tasks/` directory exists (create it recursively if not exists).
+    - The external knowledge base is **not** split per subproject: the whole workspace shares this one directory, so REQ numbers there are one flat sequence in creation order.
+  - Otherwise (`override == false`), `target_project` resolved:
+    - Use `docs_root = <repo_root>/<target_project.root>/docs/tasks/`. Each subproject owns its own sequence and starts at `REQ-000001`.
+  - Otherwise (`override == false`), workspace-level request (documentation / tooling only, § 5.9.7):
+    - Use `docs_root = <repo_root>/docs/tasks/`.
+- Package directory: `docs_root/REQ-<NNNNNN>-<slug>/`.
+<!-- path-resolution:end -->
+
+**Package directory layout** (unchanged — ID allocation does not change by mode or by `override`; see § 5.1):
+- Package directory format: `docs_root/REQ-<NNNNNN>-<slug>/`
+- Allocating IDs: take the largest REQ number from `docs_root/REQ-*` directory names **and** from local and remote-tracking branch names ending in `/REQ-<NNNNNN>-<slug>` (see § 5.1), then apply `next = max + 1` (none → `000001`).
+- This allocation always runs scoped to the **repository currently being worked in**: in `mode: "multi"`, both the directory scan and the branch scan are rooted at `target_project`'s own repo (or, for a workspace-level request, at the repo holding `docs_root`) — never at the workspace root (DES-ARCH-002).
 
 ### 5.9.4 Project immutability
 
@@ -430,6 +471,10 @@ When any skill needs to locate, read, or create a Spec Package:
 - Once set to a non-empty string, it is **strictly immutable**.
 - Any automated skill or agent action attempting to modify or overwrite an existing non-empty `project` value MUST be rejected:
   - Preserve the existing non-empty value.
+  - Emit warning / log token `PROJECT_ALREADY_SET`.
+  - Continue workflow without modifying the configuration.
+- `projects[]` evolves differently: **adding** a new entry is always valid (a workspace may onboard new subprojects over time). **Renaming** the `name` or `root` of an entry that already exists is rejected exactly like overwriting `project`:
+  - Preserve the existing entry unchanged.
   - Emit warning / log token `PROJECT_ALREADY_SET`.
   - Continue workflow without modifying the configuration.
 
@@ -440,7 +485,11 @@ When any skill needs to locate, read, or create a Spec Package:
 | `CONFIG_PATH_INVALID` | Blocker | `path` is empty, non-existent, or inaccessible. | Halt; prompt user / platform engineer to verify path and filesystem permissions. |
 | `CONFIG_MALFORMED` | Warning / Error | JSON parse error in `spec_config.json`. | Halt or safely fallback to repo-local storage per BR-001; prompt user to fix JSON. |
 | `PROJECT_NOT_SET` | Blocker | `override == true` but `project` field is empty. | Halt; prompt user to run `/onboarding` or configure `project`. |
-| `PROJECT_ALREADY_SET` | Warning | Attempt to overwrite an existing non-empty `project` name. | Reject overwrite, preserve existing value, emit warning token, continue. |
+| `PROJECT_ALREADY_SET` | Warning | Attempt to overwrite an existing non-empty `project` name, or to rename an existing `projects[]` entry. | Reject overwrite, preserve existing value, emit warning token, continue. |
+| `PROJECTS_NOT_SET` | Blocker | `mode == "multi"` but `projects` is missing or empty. | Halt; prompt the user to run `/onboarding` or declare `projects[]`. |
+| `PROJECT_ROOT_INVALID` | Blocker | A `projects[]` entry breaks the § 5.9.2 validity rules. | Halt; prompt the user to fix the configuration. |
+| `TARGET_PROJECT_AMBIGUOUS` | Blocker | The target subproject cannot be decided from the request. | Stop and ask one question listing `projects[].name` plus "workspace level (documentation / tooling)"; never guess. |
+| `CROSS_PROJECT_SPLIT_REQUIRED` | Blocker | The request needs code changes in more than one subproject. **May be emitted at intake or later in the pipeline** (for example when `analyze` or `design` discovers the need), not only at the Intent gate. | `project-manager` asks the user to split the request into one REQ per repository. |
 
 ### 5.9.6 Invariants
 
@@ -448,6 +497,12 @@ When any skill needs to locate, read, or create a Spec Package:
 - **Repository containment**: The `.agents/` configuration and tooling directory (including `.agents/configs/spec_config.json`, `.agents/contracts/`, `.agents/skills/`) always stays inside the repository and is never moved externally.
 - **Selective redirection**: Only Spec Package tasks documentation (equivalent to `docs/tasks/REQ-*`) is redirected to `<path>/<project>/tasks/`. All package artifacts, including review and QA evidence under `reviews/` and `qa/`, reside inside `docs_root/REQ-<NNNNNN>-<slug>/`.
 - **Repo-level documentation**: The repository's local `docs/` folder still exists for repository-specific overviews (e.g., `docs/project_overview.md`, repo-level architecture guides).
+- **Git containment** (BR-006): every Git command this pipeline runs executes inside the repository of `target_project` (or, for a workspace-level request, the repository holding `docs_root`); no Git command ever runs at the workspace root.
+
+### 5.9.7 Workspace-level REQ (`mode: "multi"`)
+
+- A **workspace-level REQ** is one whose `target_project` resolves to "workspace level (documentation / tooling)": it carries only documentation or tooling changes about the 3A-Factory pipeline itself (for example this contract, a skill, a template), and never application code belonging to a subproject.
+- Invariant: **one REQ ↔ one repository ↔ one branch.** A REQ's `tasks.md` Expected File Scope never spans more than one `projects[].root`, and never mixes one subproject's code with another subproject's or with workspace-level tooling (BR-001, BR-002). A request that would otherwise require this is rejected with `CROSS_PROJECT_SPLIT_REQUIRED` (§ 5.9.5).
 
 ---
 
