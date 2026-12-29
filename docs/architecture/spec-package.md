@@ -46,6 +46,24 @@ docs/tasks/REQ-<NNNNNN>-<slug>/
 
 Project-wide ADR: `docs/decisions/`. Global: `docs/misc/`, `docs/project_overview.md`.
 
+## Multi-project topology (`mode: "multi"`)
+
+Khi `.agents/configs/spec_config.json` khai báo `mode: "multi"` + `projects[]`, workspace root là **thư mục thường** (không phải git repo); mỗi `projects[].root` là **một git repo độc lập**. Quyết định và lý lẽ đầy đủ: `docs/decisions/ADR-000002-multi-project-topology-and-scope-invariant.md` (§ 4.1).
+
+```text
+<workspace-root>/                 ← thư mục thường, KHÔNG phải git repo
+├── .agents/                      ← bản cài dùng chung (mode: multi + projects[])
+│   └── configs/spec_config.json
+├── AGENTS.md, CLAUDE.md / GEMINI.md
+├── docs/tasks/                   ← REQ tài liệu/tooling cấp workspace
+├── <subproject-a>/               ← git repo ĐỘC LẬP
+│   ├── .git/
+│   └── docs/tasks/               ← REQ của riêng subproject-a (từ REQ-000001)
+└── <subproject-b>/               ← git repo ĐỘC LẬP
+    ├── .git/
+    └── docs/tasks/
+```
+
 ## Naming & id allocation
 
 - Formats: `REQ-<NNNNNN>-<slug>`, `ADR-<NNNNNN>-<slug>`; `manifest.id` = `REQ-<NNNNNN>`.

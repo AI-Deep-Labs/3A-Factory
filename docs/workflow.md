@@ -2,6 +2,8 @@
 
 Tài liệu vận hành cho phiên bản **4.3.0**. Spec = package dưới `docs/tasks/`, không phải single document.
 
+Ở `mode: "multi"`, `docs_root` có thể trỏ `<repo_root>/<target_project.root>/docs/tasks/` theo subproject, hoặc giữ `docs/tasks/` cấp workspace khi REQ là tài liệu/tooling; `docs/tasks/` vẫn là mặc định (contract § 5.9, `ADR-000002`).
+
 ## 1–11. Producer (intake → Spec Package approval)
 
 | # | Phase | Skill / action | Kết quả chính |

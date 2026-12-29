@@ -2,6 +2,8 @@
 
 Chỉ document slash commands có trong `.agents/commands/`. Version **4.3.0**. Không có `/plan`.
 
+**docs_root:** Mặc định `docs/tasks/`; ở `mode: "multi"`, `docs_root` có thể trỏ `<repo_root>/<target_project.root>/docs/tasks/` cho REQ thuộc subproject, hoặc giữ `docs/tasks/` cấp workspace cho REQ tài liệu/tooling (contract § 5.9, `ADR-000002`).
+
 **Nguồn authoring:** `.agents/commands/<name>.md` → installer emit `.cursor/rules/*.mdc`, `.claude/commands/*.md`, `.gemini/commands/*.toml`.
 
 **Auto-intake:** Trong repo đã onboard, NL **lifecycle / tiếp REQ / approval** → `project-manager` (Intent gate trước). Q&A / giải thích code / slash bước → **không** mở PM. Slash bên dưới là override thủ công. Chi tiết: `AGENTS.md` § Auto-intake.

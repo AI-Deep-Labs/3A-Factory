@@ -695,7 +695,7 @@ Chín tệp command nói đúng về `docs_root`, giữ mọi chuỗi bị khóa
 
 ### TASK-011 — Mười hai template
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: low
@@ -760,7 +760,7 @@ Mười hai template nói cùng một cách về `docs_root`; không template n�
 
 ### TASK-012 — Tài liệu `docs/` và package ví dụ
 
-- Status: draft
+- Status: review
 - Priority: must
 - Owner: `developer`
 - Risk: low

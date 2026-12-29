@@ -51,11 +51,11 @@ approval:
     approved_at: null
 
 execution:
-  current_task: TASK-011
-  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007", "TASK-008", "TASK-009", "TASK-010"]
+  current_task: TASK-012
+  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007", "TASK-008", "TASK-009", "TASK-010", "TASK-011"]
   blocked_tasks: []
   attempts: {}
-  last_activity_at: "2026-12-29T13:30:00Z"
+  last_activity_at: "2026-12-29T14:30:00Z"
   last_activity_by: project-manager
 
 review:
@@ -83,7 +83,8 @@ review:
     - "PM DECISION (process note, not a defect): developer unilaterally expanded TASK-010's scope by rewriting 7 'ONE repo only' assertions in .agents/commands/onboarding.md that contradicted the already-shipped mode:multi behavior (TASK-007), beyond this task's narrow docs_root-wording-swap authorization (FR-009/NFR-002, design.md DES-MIG-003's table never lists this file). Reviewer judged this process-wise unauthorized scope creep that should have been raised as a question first (contract 5.2), but did not fail the review because: the fix is factually correct, almost entirely verbatim-sourced from already-approved SKILL.md text, fully and transparently disclosed in the evidence file's own Scope Deviations/Known Limitations sections, touches a file already in Expected File Scope, affects no locked string/test/validator, and reverting would reintroduce a real documented contradiction. PM ratifies this deviation retroactively (MINOR-1) rather than requiring a revert-and-redo cycle, since redoing it would just reintroduce the bug this fixed. MINOR-2 (frontmatter description line is a partial, not full, verbatim match - cosmetic wording-accuracy nit in evidence file, non-blocking) left as-is. Lesson for remaining tasks (TASK-011 onward): flag any scope expansion beyond a task's literal Implementation Notes as a question to PM BEFORE implementing it, even when the fix is obviously correct - do not silently self-authorize, even if disclosure happens after the fact."
     - "TASK-011 round 1: developer applied the TASK-010 lesson correctly by explicitly flagging a 4-template skip decision instead of silently deciding, but the underlying reasoning was wrong: cited a 'fallback clause' in tasks.md that does not exist, and misattributed design.md line 658 to DES-ARCH-001 when it is actually DES-MIG-003 (scoped only to the SKILL.md validator, not templates). Reviewer independently verified both citation errors and FAILED the task, since the DoD (tasks.md:757) requires all 12 templates, not 8, to reference docs_root. No other finding in round 1 (scope, placeholders, validators, SPEC-PACKAGE-README sentence) - all independently confirmed correct."
     - "TASK-011 round 2: developer applied the identical docs_root edit to the remaining 4 templates (CODE-REVIEW, CONVERGE-REPORT, IMPLEMENTATION-EVIDENCE, QA-SUMMARY) and corrected both miscitations in the evidence file with an explicit correction note. Reviewer did a full from-scratch re-verification (not a delta diff): all 12/12 templates now reference docs_root with the exact comment, DoD genuinely satisfied, no new fabricated citation introduced, placeholders/IDs/headings still untouched (0/0 {{ count across all 12), validate-all ALL_PASSED, npm test exit 0 confirmed via explicit captured exit code. Verdict changed FAILED -> PASSED, old FAILED content kept struck-through in the code-review file for audit trail rather than erased."
-  reviewed_at: "2026-12-29T14:00:00Z"
+    - "TASK-012 review PASSED, zero findings (1 non-blocking WARNING, informational only). ADR-000002 section 4.1's topology diagram verified character-by-character identical between the ADR source and its copy in docs/architecture/spec-package.md, including box-drawing characters. docs/commands.md and docs/workflow.md's new multi-mode sentences confirmed accurate against contract 5.9.3/ADR-000002 4.2, original default-case docs/tasks/ wording confirmed untouched in both. Example README's new mode-independence sentence confirmed consistent with TASK-011's already-committed SPEC-PACKAGE-README.md wording. Example package's own manifest.yaml confirmed untouched (it's validateAllManifests' own test fixture). All 4 contract-forbidden paths (ADR-000001, docs/evaluations, BREAKING-CHANGES.md, RELEASE-CHECKLIST.md) confirmed untouched. Developer's judgment call (validate-all.js's default package-layout run never scans examples/spec-packages, only the example's own manual command does) independently confirmed correct by reading the actual validator call site. validate-all ALL_PASSED; npm test 352/352 unchanged. WARNING: AC-016's coverage note in the evidence file doesn't cite which specific gherkin slice (split across TASK-009/012/015) this task covers - flagged for TASK-015 to document its own slice precisely, non-blocking."
+  reviewed_at: "2026-12-29T15:00:00Z"
 
 qa:
   unit_test: pending
@@ -108,3 +109,4 @@ git:
     TASK-008: "63a75a5"
     TASK-009: "a4185b9"
     TASK-010: "18762d6"
+    TASK-011: "1eb48aa"
