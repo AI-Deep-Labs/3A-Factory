@@ -1016,21 +1016,21 @@ Phiên bản đồng bộ ở năm nơi, release notes đủ tám needle cộng 
 
 | Task | Status | Dependencies | Requirements | Acceptance | Tệp |
 |---|---|---|---|---|---|
-| TASK-001 | draft | None | FR-004…FR-009, BR-001…BR-006, NFR-001…NFR-003 | AC-003b, AC-004, AC-007, AC-008, AC-010, AC-018, AC-019 | 1 |
-| TASK-002 | draft | TASK-001 | FR-001, FR-002, FR-003, FR-011 | AC-002, AC-011, AC-012 | 4 |
-| TASK-003 | draft | TASK-002 | FR-009, NFR-002 | AC-004, AC-018 | 15 |
-| TASK-004 | draft | TASK-003 | FR-009, NFR-002 | AC-004, AC-018 | 3 |
-| TASK-005 | draft | TASK-004 | FR-009, BR-003, NFR-002 | AC-003, AC-004, AC-018 | 1 |
-| TASK-006 | draft | TASK-005 | FR-007, FR-008, FR-011, BR-001, BR-002 | AC-009, AC-010, AC-015 | 1 |
-| TASK-007 | draft | TASK-006 | FR-010, BR-004, BR-005 | AC-008, AC-014 | 1 |
-| TASK-008 | draft | TASK-007 | FR-009, FR-012, BR-003, BR-006 | AC-003, AC-013, AC-018 | 1 |
-| TASK-009 | draft | TASK-008 | FR-006, FR-012, FR-014 | AC-016, AC-018 | 5 |
-| TASK-010 | draft | TASK-009 | FR-009, NFR-002 | AC-018 | 9 |
-| TASK-011 | draft | TASK-010 | FR-009, NFR-002 | AC-018 | 12 |
-| TASK-012 | draft | TASK-011 | FR-006, FR-014, NFR-002 | AC-016 | 4 |
-| TASK-013 | draft | TASK-012 | FR-008, FR-009, FR-011, FR-013, NFR-002 | AC-005, AC-007, AC-018, AC-019 | 2 |
-| TASK-014 | draft | TASK-013 | FR-009, FR-012, FR-013, BR-003, NFR-001 | AC-001, AC-002, AC-003, AC-003b, AC-005, AC-006, AC-013, AC-018, AC-019 | 3 |
-| TASK-015 | draft | TASK-014 | FR-014, NFR-004 | AC-016, AC-017 | 5 |
+| TASK-001 | done | None | FR-004…FR-009, BR-001…BR-006, NFR-001…NFR-003 | AC-003b, AC-004, AC-007, AC-008, AC-010, AC-018, AC-019 | 1 |
+| TASK-002 | done | TASK-001 | FR-001, FR-002, FR-003, FR-011 | AC-002, AC-011, AC-012 | 4 |
+| TASK-003 | done | TASK-002 | FR-009, NFR-002 | AC-004, AC-018 | 15 |
+| TASK-004 | done | TASK-003 | FR-009, NFR-002 | AC-004, AC-018 | 3 |
+| TASK-005 | done | TASK-004 | FR-009, BR-003, NFR-002 | AC-003, AC-004, AC-018 | 1 |
+| TASK-006 | done | TASK-005 | FR-007, FR-008, FR-011, BR-001, BR-002 | AC-009, AC-010, AC-015 | 1 |
+| TASK-007 | done | TASK-006 | FR-010, BR-004, BR-005 | AC-008, AC-014 | 1 |
+| TASK-008 | done | TASK-007 | FR-009, FR-012, BR-003, BR-006 | AC-003, AC-013, AC-018 | 1 |
+| TASK-009 | done | TASK-008 | FR-006, FR-012, FR-014 | AC-016, AC-018 | 5 |
+| TASK-010 | done | TASK-009 | FR-009, NFR-002 | AC-018 | 9 |
+| TASK-011 | done | TASK-010 | FR-009, NFR-002 | AC-018 | 12 |
+| TASK-012 | done | TASK-011 | FR-006, FR-014, NFR-002 | AC-016 | 4 |
+| TASK-013 | done | TASK-012 | FR-008, FR-009, FR-011, FR-013, NFR-002 | AC-005, AC-007, AC-018, AC-019 | 2 |
+| TASK-014 | done | TASK-013 | FR-009, FR-012, FR-013, BR-003, NFR-001 | AC-001, AC-002, AC-003, AC-003b, AC-005, AC-006, AC-013, AC-018, AC-019 | 3 |
+| TASK-015 | done | TASK-014 | FR-014, NFR-004 | AC-016, AC-017 | 5 |
 
 **Tổng: 15 task · 67 mục tệp (`README.md` xuất hiện ở hai task; `tests/manifest.test.js` thêm vào TASK-002 theo `spec-review` W-3) · 0 task song song · 0 wildcard · 0 thư mục · 0 tệp gitignore.**
 

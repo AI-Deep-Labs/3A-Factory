@@ -37,7 +37,7 @@ Không có runtime để thử (`discovery.md` F-01). Bằng chứng hợp lệ 
 - [ ] **Nghĩa vụ chứng minh (1)**: `git diff` trên `tests/` cho thấy **không một `assert` nào của ca test hiện có bị sửa** — xem AC-006.
 - [ ] **Nghĩa vụ chứng minh (2)**: kiểm tra chống trôi dạt **thất bại** khi cố tình làm lệch một khối — xem AC-005.
 - [ ] **Nghĩa vụ chứng minh (3)**: hai quy tắc `path` đã phát hành (`Remove trailing slash`, `create it recursively if not exists`) còn nguyên văn, đối chiếu với `git show v4.3.0:…` (tag bất biến, **không** `HEAD`), và việc xóa chúng khỏi bản gốc **làm đỏ** validator — xem AC-019, UT-011.
-- [ ] **Nghĩa vụ chứng minh (4)**: mệnh đề `grep` của FR-009 — không `SKILL.md` nào còn hardcode đường dẫn tra cứu hay đường dẫn ghi **ngoài** khối canonical; **chín** nhóm ngoại lệ E-1…E-9 của § DES-MIG-003 vẫn khớp, và bốn dòng còn chứa `docs/tasks/REQ-` đúng bằng bốn mục `PATH_HARDCODE_ALLOWLIST` — xem AC-018, UT-012.
+- [ ] **Nghĩa vụ chứng minh (4)**: mệnh đề `grep` của FR-009 — không `SKILL.md` nào còn hardcode đường dẫn tra cứu hay đường dẫn ghi **ngoài** khối canonical; **chín** nhóm ngoại lệ E-1…E-9 của § DES-MIG-003 vẫn khớp, và năm dòng còn chứa `docs/tasks/REQ-` đúng bằng năm mục `PATH_HARDCODE_ALLOWLIST` (bốn mục gốc cộng `branch-guard:100` thêm bởi TASK-013) — xem AC-018, UT-012.
 - [ ] `node scripts/validation/validate-all.js` in `[validate] ALL_PASSED`.
 - [ ] `npm run ci` xanh từ đầu đến cuối; `dist/` được sinh lại và **không** commit.
 - [x] Không còn blocker verification; `ADR-000002` đã ở trạng thái **`Accepted`** (2026-12-28) — cả ba quyết định D-1, D-2, D-3 đều do người dùng chọn trực tiếp, không còn câu hỏi kiến trúc nào mở.
@@ -444,18 +444,20 @@ Then MỖI dòng trả về thuộc đúng MỘT trong CHÍN nhóm ngoại lệ 
      E-3 frontmatter description: (dòng :3) của adr, analyze, spec, triage
          (qa-issues ĐÃ BỊ BỎ khỏi nhóm này — nó không nằm trong 22 tệp, spec-review Nit-3)
      E-4 project-manager:41 — ví dụ câu người dùng gõ ở Intent gate
-     E-5 handoff:25 — link ví dụ file:///docs/tasks/REQ-000001-example-feature/tasks.md
+     E-5 handoff:58 — link ví dụ file:///docs/tasks/REQ-000001-example-feature/tasks.md
      E-6 onboarding:75 — quy tắc greenfield "installer must not pre-create docs/tasks/"
      E-7 build-docs-sdd:40 — câu phân biệt SDD với design.md của Spec Package
      E-8 project-manager:3 — frontmatter, ví dụ câu người dùng gõ
          'làm tiếp package docs/tasks/REQ-…' (KHÔNG task nào chạm frontmatter này)
-     E-9 onboarding:150 — câu giải thích override: false cho người dùng ở Phase D,
+     E-9 onboarding:193 — câu giải thích override: false cho người dùng ở Phase D,
          "đường dẫn nội bộ repo là docs/tasks/REQ-*" (TASK-007 THÊM câu multi bên cạnh)
   And KHÔNG dòng nào còn là bước TRA CỨU package hay đường dẫn GHI artefact
      (19 chỗ trong 12 tệp của bảng DES-MIG-003 đã thành docs_root/…)
-  And bốn dòng CÒN chứa docs/tasks/REQ- sau REQ này đúng bằng bốn mục của
-     PATH_HARDCODE_ALLOWLIST: handoff:25 (E-5), build-docs-sdd:40 (E-7),
-     project-manager:3 (E-8), onboarding:150 (E-9) — không thừa, không thiếu
+  And năm dòng CÒN chứa docs/tasks/REQ- sau REQ này đúng bằng năm mục của
+     PATH_HARDCODE_ALLOWLIST: handoff:58 (E-5), build-docs-sdd:40 (E-7),
+     project-manager:3 (E-8), onboarding:193 (E-9), branch-guard:100
+     (thêm bởi TASK-013, không nằm trong chín nhóm E-1…E-9 gốc của § DES-MIG-003 —
+     xem ghi chú chuyển tiếp của TASK-008 review) — không thừa, không thiếu
   And triage KHÔNG còn dòng nào chứa docs/tasks/REQ- (kể cả :55, vì ngoặc đơn chỉ
      giữ docs/tasks/), nên nó KHÔNG có mục allowlist nào — spec-review W-11
   And ba chuỗi bị khóa vẫn khớp, đây là NGOẠI LỆ BẮT BUỘC chứ không phải sai sót:
