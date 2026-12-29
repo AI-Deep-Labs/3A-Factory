@@ -41,14 +41,37 @@ Every generated document should be understandable by someone who has never read 
 
 ---
 
+<!-- path-resolution:start -->
 ### Path resolution (spec_config override)
-Follow contract § 5.9:
+Follow contract § 5.9. Every skill that carries this block carries it byte-for-byte; do not reword it here.
 - Read `.agents/configs/spec_config.json`.
-- If file exists, JSON valid, and `override == true`:
-  - Validate `project` is non-empty string; if empty -> fail with `PROJECT_NOT_SET`.
-  - Validate `path` exists and is accessible; if invalid -> fail with `CONFIG_PATH_INVALID`.
-  - Resolve the Spec Package root at `<path>/<project>/tasks/` instead of `docs/tasks/`.
-- Otherwise, resolve at `docs/tasks/` (default, in-repo).
+- Compatibility defaults: a missing `mode` means `mode = "single"`; a missing `projects` means `projects = []`. A three-key config therefore resolves exactly as it did before `mode` existed.
+- Missing file, or JSON parse error (`CONFIG_MALFORMED`): treat it as `override == false`, `mode = "single"`, `projects = []`.
+- If `mode == "multi"` and `projects` is missing or empty -> fail with `PROJECTS_NOT_SET`.
+- If `mode == "multi"` and any `projects[]` entry breaks the validity rules of § 5.9.2 -> fail with `PROJECT_ROOT_INVALID`.
+- `mode == "single"`:
+  - If `override == true`:
+    - **Validate `project`**: Must be a non-empty string. If empty or not a string, halt with error token `PROJECT_NOT_SET`.
+    - **Validate `path`**: Must be a non-empty string, and the directory must exist and be accessible (readable/writable). If empty, non-existent, or inaccessible, halt with error token `CONFIG_PATH_INVALID`.
+    - **Standardize `path`**: Remove trailing slash (`/` or `\`).
+    - Set `docs_root = <path>/<project>/tasks/`.
+    - Ensure `<path>/<project>/tasks/` directory exists (create it recursively if not exists).
+  - Otherwise (`override == false`):
+    - Use default `docs_root = <repo_root>/docs/tasks/`.
+- `mode == "multi"`: determine `target_project` per § 5.9.3 (if it cannot be decided, ask one question and emit `TARGET_PROJECT_AMBIGUOUS`; never guess). `target_project` is still needed for the branch name and for the manifest `project` key even where it does not change `docs_root`. Then:
+  - If `override == true` (the five steps below are identical to `mode == "single"`, word for word):
+    - **Validate `project`**: Must be a non-empty string. If empty or not a string, halt with error token `PROJECT_NOT_SET`.
+    - **Validate `path`**: Must be a non-empty string, and the directory must exist and be accessible (readable/writable). If empty, non-existent, or inaccessible, halt with error token `CONFIG_PATH_INVALID`.
+    - **Standardize `path`**: Remove trailing slash (`/` or `\`).
+    - Set `docs_root = <path>/<project>/tasks/`.
+    - Ensure `<path>/<project>/tasks/` directory exists (create it recursively if not exists).
+    - The external knowledge base is **not** split per subproject: the whole workspace shares this one directory, so REQ numbers there are one flat sequence in creation order.
+  - Otherwise (`override == false`), `target_project` resolved:
+    - Use `docs_root = <repo_root>/<target_project.root>/docs/tasks/`. Each subproject owns its own sequence and starts at `REQ-000001`.
+  - Otherwise (`override == false`), workspace-level request (documentation / tooling only, § 5.9.7):
+    - Use `docs_root = <repo_root>/docs/tasks/`.
+- Package directory: `docs_root/REQ-<NNNNNN>-<slug>/`.
+<!-- path-resolution:end -->
 
 ---
 

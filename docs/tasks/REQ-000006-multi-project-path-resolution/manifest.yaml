@@ -51,11 +51,11 @@ approval:
     approved_at: null
 
 execution:
-  current_task: TASK-002
-  completed_tasks: ["TASK-001"]
+  current_task: TASK-003
+  completed_tasks: ["TASK-001", "TASK-002"]
   blocked_tasks: []
   attempts: {}
-  last_activity_at: "2026-12-29T04:00:00Z"
+  last_activity_at: "2026-12-29T05:30:00Z"
   last_activity_by: project-manager
 
 review:
@@ -67,7 +67,9 @@ review:
     - "TASK-002 review PASSED. Scope: 4 files (spec_config.json, manifest schema, manifest template, tests/manifest.test.js) plus PM's own manifest.yaml/tasks.md edits (not a scope violation, checked). spec_config.json 5 keys in order, matches design; tests/installer.test.js:279 confirmed to read it dynamically. Schema project optional, not required, schema_version still const 1, git block byte-identical (diffed). Template: exactly one comment line, placement verified against validate-manifest.js:84-116 and instruction-consistency.js checkArtifacts - neither disturbed. tests/manifest.test.js diff is add-only (28 lines added, 0 removed); 6 new UT-008 cases read and judged correct. validate-all ALL_PASSED; npm test 10/10 suites, manifest.test.js 48/48 (42 pre-existing + 6 new). Manifest count 7 confirmed by independent find."
     - "Non-blocking WARNING on TASK-001 (pre-existing design artifact, not a defect): canonical block's self-referential sentence, copied byte-for-byte from the approved design.md, cannot be fixed without breaking byte-identical-to-design requirement."
     - "Non-blocking WARNING on TASK-002: two UT-008 rejection test cases assert the error message loosely (contains /project/) rather than the precise field path; reviewer confirmed the real error message does name the correct field (json-schema-lite.js:169-170), so no bug is hidden - just a looser-than-ideal assertion, consistent with existing file style."
-  reviewed_at: "2026-12-29T05:00:00Z"
+    - "TASK-003 review PASSED. Scope exactly 15 SKILL.md files. Canonical block byte-identical across all 15 and to the live contract section 5.9.3, verified independently by SHA-256 hash of the block extracted from each file plus the contract (all 16 hashes identical: 281326868f240e72afee230f6215ba485a31c045e7f6ca19374eaca07829adae). Both special-variant files (deploy, specification-synthesizer) had their old block fully replaced; deploy's cross-references to the block stay valid. All 12 hardcoded docs/tasks/ lines rewritten to docs_root exactly as specified; the other 7 in-scope files verified unchanged outside their block (diffed programmatically after normalizing CRLF/LF). Frontmatter untouched in all 15. validate-all ALL_PASSED; npm test 352/352 unchanged from TASK-002 (no test added/modified, as expected)."
+    - "Non-blocking WARNING on TASK-003 (documentation nit, not a code defect): tasks.md's own Verification text for TASK-003 says grep -c '<repo_root>/docs/tasks/' must return 1 per file; the real count is 2, confirmed independently in both the 15 skills and the contract itself. Traced to section 5.9.7's workspace-level-REQ default branch, a second legitimate occurrence of the string added late in spec design, after this verification line was written - a stale expectation that survived 4 spec-review rounds, not an implementation error. Backlog item for PM: correct tasks.md's TASK-003 Verification text from 1 to 2 whenever the package is next touched for documentation; does not block any gate."
+  reviewed_at: "2026-12-29T06:00:00Z"
 
 qa:
   unit_test: pending
@@ -83,3 +85,4 @@ git:
   branch_guard_status: done
   commits:
     TASK-001: "55b2fb6"
+    TASK-002: "ea42d1b"

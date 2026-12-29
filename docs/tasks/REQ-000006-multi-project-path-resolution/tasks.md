@@ -131,7 +131,7 @@ Contract mô tả đầy đủ hai mode, bốn token ở hai nơi, khối canoni
 
 ### TASK-002 — Cấu hình, schema và template manifest
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: medium
@@ -189,7 +189,7 @@ Cài mới sinh template 5 khóa; manifest có hoặc không có `project` đề
 
 ### TASK-003 — Khối canonical cho 15 skill vòng đời đang mang khối cũ
 
-- Status: draft
+- Status: review
 - Priority: must
 - Owner: `developer`
 - Risk: high
