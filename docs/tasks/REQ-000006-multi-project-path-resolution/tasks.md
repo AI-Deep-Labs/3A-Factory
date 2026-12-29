@@ -513,7 +513,7 @@ Cho `onboarding` khai báo được topology `multi` (hỏi `mode`, quét/nhận
 
 ### TASK-008 — `branch-guard`: khối + quy tắc cwd + nhánh ba phân đoạn (không thêm lệnh nào)
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: high
@@ -574,7 +574,7 @@ Cho `onboarding` khai báo được topology `multi` (hỏi `mode`, quét/nhận
 
 ### TASK-009 — Tầng mô tả gốc: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `README.md`, `agent-mode.md`
 
-- Status: draft
+- Status: review
 - Priority: must
 - Owner: `developer`
 - Risk: medium

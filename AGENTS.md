@@ -14,6 +14,8 @@ docs_root/REQ-<NNNNNN>-<slug>/
 
 - Default (in-repo): `docs/tasks/REQ-<NNNNNN>-<slug>/`
 - Override (external knowledge base): `<path>/<project>/tasks/REQ-<NNNNNN>-<slug>/` when `.agents/configs/spec_config.json` has `override: true` (contract § 5.9).
+- `mode: "multi"` (a workspace with several `projects[]`): `target_project` is resolved first (contract § 5.9.3), then `docs_root` follows the same two rules above, evaluated inside that subproject's own repo.
+- `override == false` in `mode: "multi"`: each subproject gets its own `<repo_root>/<target_project.root>/docs/tasks/` and its own `REQ-000001` start; `override == true` keeps the external path above unchanged and shares it as one flat sequence across the whole workspace.
 
 ## Canonical workflow
 
@@ -80,6 +82,8 @@ In an **onboarded repo**, natural-language **lifecycle** requests can start the 
 - `docs/` (directory)
 
 If any marker is missing → `ONBOARDING_REQUIRED` → read `.agents/skills/onboarding/SKILL.md`; do **not** run the REQ pipeline.
+
+In `mode: "multi"`, these markers are reliable only when the agent runs at the **workspace root**: opening the agent inside a subproject of a `multi` workspace is out of scope (discovery F-21, E-15).
 
 ### Intent gate (before opening PM)
 
@@ -180,6 +184,7 @@ Both resolve the output directory from `.agents/configs/spec_config.json` (`docs
 Full id:     REQ-<NNNNNN>-<slug>     /  ADR-<NNNNNN>-<slug>
 Folder:      docs/tasks/REQ-<NNNNNN>-<slug>/
 Branch:      <feat|fix|refactor|imp|vendor>/REQ-<NNNNNN>-<slug>
+Branch (multi): <feat|fix|refactor|imp|vendor>/<target_project.name>/REQ-<NNNNNN>-<slug>
 manifest.id: REQ-<NNNNNN>            (digits only after prefix; no slug)
 ```
 
@@ -194,5 +199,7 @@ manifest.id: REQ-<NNNNNN>            (digits only after prefix; no slug)
 2. In a Git repo, also list **branch names**: run `git for-each-ref "--format=%(refname)" refs/heads refs/remotes` (no `fetch` needed) and take names ending in `/REQ-<NNNNNN>-<slug>`. A package committed only on an unmerged REQ branch is not in the base working tree, so the directory list alone would reuse its number. Not a Git repo → directories only.
 3. Parse the numeric part after `REQ-` from **both** lists. Compute `next = max + 1`. If none exist → **`000001`**.
 4. For ADR: list `ADR-*.md` under `docs/decisions/` and `docs/tasks/*/decisions/` (plus legacy `docs/designs/ADR-*.md` if present); same `next = max + 1` rule on the **ADR** series only.
+
+In `mode: "multi"`, steps 1–4 run scoped to `target_project`'s own repository (its own `docs_root`, its own `git for-each-ref`) — the allocation algorithm itself does not change.
 
 **Never** take numbers from `.agents/`, skills, contracts, templates, README, or markdown body text. Illustrative examples in tooling always use `REQ-000001-…` / `ADR-000001-…` and are **not** real allocations. Do not rename existing ids.

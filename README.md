@@ -137,6 +137,23 @@ Tại mỗi gate, agent **hỏi xác nhận**; user trả lời có/không, đ�
 - `spec_config.json` đã có thì installer luôn giữ nguyên, kể cả khi dùng `--force`.
 - Installer không tạo feature package (`docs/tasks/`), không pre-create `docs/decisions` / `docs/misc`.
 
+## Workspace nhiều dự án (`mode: "multi"`)
+
+Khi `.agents/configs/spec_config.json` khai báo `mode: "multi"` và `projects[]`, một workspace có thể gom nhiều repo con (mỗi `projects[].root` là một repo git riêng). Agent xác định `target_project` trước khi resolve `docs_root`; khối path-resolution có mặt ở 22/25 skill dùng chung một thuật toán cho cả hai mode, chỉ thêm bước chọn `target_project` (contract § 5.9.3).
+
+**Năm hạn chế đã biết:**
+1. `.agents/` ở gốc workspace không nằm trong repo git nào → tooling không có lịch sử git; nâng cấp bằng `--force` chỉ còn lưới an toàn `.bak`, không rollback được bằng git.
+2. Không có đường migrate từ `single` sang `multi`; đường đi duy nhất là tạo workspace mới và di chuyển từng repo vào.
+3. Agent phải chạy tại gốc workspace; mở agent bên trong một dự án con của workspace `multi` nằm ngoài phạm vi.
+4. REQ sửa chính tooling trong một workspace `multi` không được pipeline commit — lý do là topology git, không phải chính sách.
+5. Không có thay đổi nguyên tử xuyên repo; các REQ anh em được điều phối thủ công.
+
+**Một điểm cố ý lệch so với yêu cầu gốc**: tiền tố nhánh `feature/` không áp dụng cho nhánh ba phân đoạn của `mode: "multi"` (A-01, người dùng đã xác nhận).
+
+**Hai quy tắc đánh số cho hai giá trị `override`:**
+- `override: false` — mỗi dự án con có `docs_root` riêng (`<repo_root>/<target_project.root>/docs/tasks/`) nên bắt đầu từ `REQ-000001`.
+- `override: true` — cả workspace dùng chung một `docs_root` ngoài repo (`<path>/<project>/tasks/`) nên REQ chạy một dãy phẳng theo thứ tự khởi tạo. Định dạng đường dẫn ngoài này **giữ nguyên, không đổi** so với bản trước khi có REQ này (ADR-000002 D-3.U) — vẫn đúng y nguyên `<path>/<project>/tasks/`.
+
 ## Tài liệu thêm
 
 - [Architecture](docs/architecture/spec-package.md)

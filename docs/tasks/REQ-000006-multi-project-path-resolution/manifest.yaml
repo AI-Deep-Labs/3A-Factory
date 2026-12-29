@@ -51,11 +51,11 @@ approval:
     approved_at: null
 
 execution:
-  current_task: TASK-008
-  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007"]
+  current_task: TASK-009
+  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007", "TASK-008"]
   blocked_tasks: []
   attempts: {}
-  last_activity_at: "2026-12-29T10:30:00Z"
+  last_activity_at: "2026-12-29T11:30:00Z"
   last_activity_by: project-manager
 
 review:
@@ -77,7 +77,9 @@ review:
     - "Resolved, non-blocking: PM raised a concern that the developer's reported canonical-block hash (d995de78...) differed from the established constant (281326868f...) and looked malformed. Reviewer investigated fully: both are valid 64-character hex SHA-256 values: the difference is purely a trailing-newline byte-boundary convention when extracting the block (the developer's extraction had no trailing newline after the end-marker, the established convention adds one) - not corrupted content. Direct string-diff of the two files' blocks (no hashing at all) confirms zero difference. No code defect; PM's own flag of the hex length was itself mistaken, corrected by the reviewer."
     - "TASK-008 review PASSED (highest-stakes task so far: edits branch-guard's own git command blocks). C-12 re-verified independently from the true predecessor commit (62c4916): both <!-- git-commands:setup/commit --> blocks diffed byte-identical, zero hunks inside either block across the whole 8-hunk change. All 7 edits (6 DES-FLOW-003 items + 1 B-3 Evidence-line fix) confirmed by direct read; the feature/ legacy-branch clause confirmed verbatim; :27-equivalent (no longer unconditional repo-root) and :68-equivalent (cwd rule, -z tail intact) confirmed mutually consistent; branch naming confirmed additive (single sentence preserved, multi added alongside); section 4's next=max+1 algorithm confirmed untouched; Result tokens table and Phase B/C confirmed genuinely untouched. validate-all ALL_PASSED; npm test 352/352; tests/branch-guard.test.js specifically 68/68 and confirmed NOT itself modified (git diff against predecessor empty)."
     - "FORWARD NOTE for TASK-013's implementer (flagged by developer, independently verified sound by reviewer, non-blocking today): the new Working directory section (now around branch-guard:100) contains an illustrative example mandated verbatim by design.md DES-FLOW-003 and echoed in acceptance.md AC-013, containing the literal string docs/tasks/REQ-... twice. This is not a real hardcode and not avoidable by rephrasing (design.md requires this exact example). No mechanism today is affected (PATH_HARDCODE_ALLOWLIST / checkPathResolution don't exist yet - confirmed by grep, they are TASK-013's own deliverable). When TASK-013 builds that drift-check, its PATH_HARDCODE_ALLOWLIST (currently spec'd with 4 entries: handoff, build-docs-sdd, project-manager, onboarding) will need a 5th entry for branch-guard, or this line will false-positive as a hardcode. TASK-013's developer must read this note before building the allowlist table."
-  reviewed_at: "2026-12-29T11:00:00Z"
+    - "TASK-009 review PASSED. All 5 files (AGENTS.md, CLAUDE.md, GEMINI.md, README.md, agent-mode.md) confirmed additive-only (git diff -U0 showed zero deletion lines across all 5). Counting-trap avoided and independently re-verified (22/25 phrasing never matches the documentation.js checkCounts regex; all skill-count matches equal the real 25 on disk). agent-mode.md's two locked docs/tasks/REQ- lines (index.js:206) confirmed verbatim, new sentences added below them only; platform-tools table untouched. README's new multi-mode section verified accurate against ADR-000002 D-3.U (no misrepresentation of the user's own decision), 5 FR-014 limitations verbatim-matched to requirements.md, version badge/release-notes link correctly left for TASK-015. validate-all ALL_PASSED; npm test 352/352 unchanged."
+    - "One MINOR found and closed within this same review cycle (did not require a new task/commit): acceptance.md AC-016 wants an explicit unchanged-vs-previous-version sentence about the override==true external path; README's original new section stated the correct formula but not that explicit comparison. Developer added exactly one sentence to the existing override:true bullet (pure addition, re-verified), reviewer independently re-checked the sentence's accuracy against ADR-000002 D-3.U, confirmed TASK-015's own tasks.md notes already commit to carrying the same unchanged wording into release-notes/4.4.0.md (nothing silently dropped), re-ran validate-all/npm test green, and updated reviews/TASK-009-code-review.md to mark MINOR-1 closed. Verdict stayed PASSED throughout (MINOR never blocked it)."
+  reviewed_at: "2026-12-29T12:00:00Z"
 
 qa:
   unit_test: pending
@@ -99,3 +101,4 @@ git:
     TASK-005: "76962bd"
     TASK-006: "8997634"
     TASK-007: "62c4916"
+    TASK-008: "63a75a5"

@@ -6,6 +6,8 @@ Read `AGENTS.md` first.
 
 Canonical path: docs/tasks/REQ-<NNNNNN>-<slug>/ (default in-repo) or <path>/<project>/tasks/REQ-<NNNNNN>-<slug>/ when spec_config.json override is enabled (contract § 5.9)
 
+`mode: "multi"` (workspace with several `projects[]`): resolve `target_project` first, then apply the same rule above inside that subproject's own repo (contract § 5.9.3).
+
 Canonical workflow:
 
 ```text
