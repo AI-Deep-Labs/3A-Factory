@@ -1,7 +1,7 @@
 # QA Summary
 
 > When filled: write the body in **Vietnamese**. Keep result tokens in English.  
-> Path: `docs/tasks/<PACKAGE>/qa/qa-summary.md`  
+> Path: `docs_root/<PACKAGE>/qa/qa-summary.md` (docs/tasks/ by default — contract § 5.9)  
 > Driven by `acceptance.md`. Max auto-fix attempts: **3**.
 
 ## Metadata

@@ -634,7 +634,7 @@ Tầng mô tả nói về `multi`, năm hạn chế, điểm lệch tiền tố 
 
 ### TASK-010 — Chín tệp `.agents/commands/`
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: low
@@ -695,7 +695,7 @@ Chín tệp command nói đúng về `docs_root`, giữ mọi chuỗi bị khóa
 
 ### TASK-011 — Mười hai template
 
-- Status: draft
+- Status: review
 - Priority: must
 - Owner: `developer`
 - Risk: low

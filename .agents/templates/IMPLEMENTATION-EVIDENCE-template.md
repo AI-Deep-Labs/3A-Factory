@@ -1,7 +1,7 @@
 # Task Implementation Evidence
 
 > When filled: write the body in **Vietnamese**. Keep IDs in English.  
-> Path: `docs/tasks/<PACKAGE>/reviews/TASK-<NNN>-implementation.md`
+> Path: `docs_root/<PACKAGE>/reviews/TASK-<NNN>-implementation.md` (docs/tasks/ by default — contract § 5.9)
 
 ## Metadata
 

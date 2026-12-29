@@ -8,7 +8,7 @@
 
 - REQ ID: REQ-000001
 - Feature:
-- Package: `docs/tasks/REQ-000001-<slug>/`
+- Package: `docs_root/REQ-000001-<slug>/` (docs/tasks/ by default — contract § 5.9)
 - Reviewer:
 - Reviewed at: YYYY-MM-DDTHH:MM:SSZ
 
