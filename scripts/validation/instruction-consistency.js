@@ -21,6 +21,59 @@ const PM_COMMAND = '.agents/commands/project-manager.md';
 const TABLE_START = '<!-- platform-tools:start -->';
 const TABLE_END = '<!-- platform-tools:end -->';
 
+const PATH_RESOLUTION_START = '<!-- path-resolution:start -->';
+const PATH_RESOLUTION_END = '<!-- path-resolution:end -->';
+const SKILL_FILE_RE = /^\.agents\/skills\/([^/]+)\/SKILL\.md$/;
+
+// DES-TEST-001(a): the 22 skills that must carry the canonical path-resolution
+// block byte-for-byte (contract § 5.9.3 is the source; never compared skill to skill).
+const PATH_RESOLUTION_SKILLS = [
+  'acceptance', 'adr', 'analyze', 'branch-guard', 'build-docs-api-spec',
+  'build-docs-sdd', 'converge', 'deploy', 'design', 'develop', 'grill-me',
+  'handoff', 'onboarding', 'project-manager', 'qa', 'requirements', 'review',
+  'spec', 'spec-review', 'specification-synthesizer', 'tasks', 'triage'
+];
+
+// Step 0: the canonical block itself must still carry these literal rules.
+const REQUIRED_NEEDLES = [
+  'Remove trailing slash',
+  'create it recursively if not exists',
+  'PROJECT_NOT_SET',
+  'CONFIG_PATH_INVALID',
+  '<path>/<project>/tasks/',
+  '<repo_root>/docs/tasks/',
+  'PROJECTS_NOT_SET',
+  'PROJECT_ROOT_INVALID',
+  'TARGET_PROJECT_AMBIGUOUS'
+];
+
+// Step 4: (file, exact literal substring) pairs — never a filename-only or
+// line-number exemption (design.md § DES-MIG-003 "Có nên mở rộng…"). No `triage`
+// entry: after REQ-000006 TASK-005 that file has no line left containing the needle.
+//
+// `branch-guard` was added after the original 4-entry design (design.md §
+// DES-MIG-003 / tasks.md TASK-013 said "đúng bốn mục"): design.md § DES-FLOW-003
+// item (2) and acceptance.md AC-013 mandate this exact illustrative sentence
+// verbatim (`branch-guard/SKILL.md:100`, added by TASK-008) — it demonstrates the
+// real `web/docs/tasks/REQ-…` → `docs/tasks/REQ-…` path transformation, so it
+// cannot be reworded to avoid the needle without losing the thing it documents.
+const PATH_HARDCODE_ALLOWLIST = [
+  { file: 'handoff', substring: 'file:///docs/tasks/REQ-000001-example-feature/tasks.md' },
+  { file: 'build-docs-sdd', substring: '`design.md` trong `docs/tasks/REQ-…/`' },
+  { file: 'project-manager', substring: "'làm tiếp package docs/tasks/REQ-…'" },
+  { file: 'onboarding', substring: 'đường dẫn nội bộ repo là `docs/tasks/REQ-*`' },
+  { file: 'branch-guard', substring: '`docs_root = <repo_root>/web/docs/tasks/REQ-…` gives `<PKG> = docs/tasks/REQ-…`, not `web/docs/tasks/REQ-…`.' }
+];
+
+// DES-TEST-001(b): the four new failure tokens must be listed in both
+// § 5.8 (ownership matrix) and § 5.9.5 (failure tokens) of the contract.
+const NEW_FAILURE_TOKENS = [
+  'PROJECTS_NOT_SET',
+  'PROJECT_ROOT_INVALID',
+  'TARGET_PROJECT_AMBIGUOUS',
+  'CROSS_PROJECT_SPLIT_REQUIRED'
+];
+
 const REQUIRED_ARTIFACTS = ['raw', 'analysis', 'requirements', 'design', 'tasks', 'acceptance'];
 const OPTIONAL_ARTIFACTS = ['discovery', 'spec_review'];
 
@@ -472,6 +525,144 @@ function checkDestructiveGit(files, details) {
   }
 }
 
+// Rule 6: path resolution drift + stray hardcoded package paths ------------------
+
+function extractPathBlock(text) {
+  const start = text.indexOf(PATH_RESOLUTION_START);
+  const end = text.indexOf(PATH_RESOLUTION_END);
+  if (start === -1 || end === -1 || end < start) return null;
+  return text.slice(start, end + PATH_RESOLUTION_END.length);
+}
+
+function pathBlockLineRange(raw) {
+  const start = raw.indexOf(PATH_RESOLUTION_START);
+  const end = raw.indexOf(PATH_RESOLUTION_END);
+  if (start === -1 || end === -1) return null;
+  return { startLine: lineOf(raw, start), endLine: lineOf(raw, end + PATH_RESOLUTION_END.length - 1) };
+}
+
+function checkPathResolution(files, details, notes) {
+  const contract = files.get(CONTRACT);
+  let canonical = null;
+  if (contract === undefined) {
+    details.push(`PATH_RESOLUTION: ${CONTRACT}: missing`);
+  } else {
+    canonical = extractPathBlock(contract);
+    if (canonical === null) {
+      details.push('PATH_RESOLUTION: contract: canonical block markers missing');
+    } else {
+      for (const needle of REQUIRED_NEEDLES) {
+        if (!canonical.includes(needle)) {
+          details.push(`PATH_RESOLUTION: contract: canonical block lost the required rule "${needle}"`);
+        }
+      }
+    }
+  }
+
+  const skillFiles = new Map();
+  for (const [rel, raw] of files) {
+    const m = rel.match(SKILL_FILE_RE);
+    if (m) skillFiles.set(m[1], { rel, raw });
+  }
+
+  for (const name of PATH_RESOLUTION_SKILLS) {
+    const entry = skillFiles.get(name);
+    if (!entry) {
+      details.push(`PATH_RESOLUTION: .agents/skills/${name}/SKILL.md: missing the canonical path-resolution block`);
+      continue;
+    }
+    const occurrences = entry.raw.split(PATH_RESOLUTION_START).length - 1;
+    if (occurrences === 0) {
+      details.push(`PATH_RESOLUTION: ${entry.rel}: missing the canonical path-resolution block`);
+      continue;
+    }
+    if (occurrences > 1) {
+      details.push(`PATH_RESOLUTION: ${entry.rel}: the block appears ${occurrences} times`);
+    }
+    if (canonical !== null) {
+      const block = extractPathBlock(entry.raw);
+      if (block !== null && block !== canonical) {
+        const line = lineOf(entry.raw, entry.raw.indexOf(PATH_RESOLUTION_START));
+        details.push(`PATH_RESOLUTION: ${entry.rel}: block differs from the contract copy (line ${line})`);
+      }
+    }
+  }
+
+  for (const [name, entry] of skillFiles) {
+    if (PATH_RESOLUTION_SKILLS.includes(name)) continue;
+    if (entry.raw.includes(PATH_RESOLUTION_START)) {
+      details.push(`PATH_RESOLUTION: ${entry.rel}: carries the block but is not in the expected list`);
+    }
+  }
+
+  // Step 4 — PATH_HARDCODE_ALLOWLIST: any line outside the marker pair that still
+  // contains `docs/tasks/REQ-` after stripping that file's allowlisted substrings.
+  const matched = new Set();
+  for (const name of PATH_RESOLUTION_SKILLS) {
+    const entry = skillFiles.get(name);
+    if (!entry) continue;
+    const range = pathBlockLineRange(entry.raw);
+    const fileAllow = PATH_HARDCODE_ALLOWLIST.filter((a) => a.file === name);
+    entry.raw.split('\n').forEach((line, i) => {
+      const lineNo = i + 1;
+      if (range && lineNo >= range.startLine && lineNo <= range.endLine) return;
+      let rest = line;
+      for (const allow of fileAllow) {
+        if (rest.includes(allow.substring)) {
+          matched.add(allow);
+          rest = rest.split(allow.substring).join('');
+        }
+      }
+      if (rest.includes('docs/tasks/REQ-')) {
+        details.push(`PATH_RESOLUTION: ${entry.rel}:${lineNo}: hardcoded package path outside the canonical block`);
+      }
+    });
+  }
+  for (const allow of PATH_HARDCODE_ALLOWLIST) {
+    if (!matched.has(allow)) {
+      notes.push(`PATH_RESOLUTION: .agents/skills/${allow.file}/SKILL.md: allowlist entry "${allow.substring}" no longer matches any line; remove it`);
+    }
+  }
+}
+
+// Rule 7: orphaned failure tokens -------------------------------------------------
+
+function sliceSection(text, startIdx, nextHeading) {
+  const nextIdx = text.indexOf(nextHeading, startIdx);
+  return nextIdx === -1 ? text.slice(startIdx) : text.slice(startIdx, nextIdx);
+}
+
+function checkFailureTokens(files, details) {
+  const contract = files.get(CONTRACT);
+  if (contract === undefined) {
+    details.push(`FAILURE_TOKEN: ${CONTRACT}: missing`);
+    return;
+  }
+  const idx58 = contract.indexOf('## 5.8 Failure ownership matrix');
+  const idx595 = contract.indexOf('### 5.9.5 Failure tokens');
+  if (idx58 === -1) {
+    details.push('FAILURE_TOKEN: contract: missing "5.8 Failure ownership matrix"');
+    return;
+  }
+  if (idx595 === -1) {
+    details.push('FAILURE_TOKEN: contract: missing "5.9.5 Failure tokens"');
+    return;
+  }
+  const section58 = sliceSection(contract, idx58, '## 5.9');
+  const section595 = sliceSection(contract, idx595, '### 5.9.6');
+  for (const token of NEW_FAILURE_TOKENS) {
+    const in58 = section58.includes(`\`${token}\``);
+    const in595 = section595.includes(`\`${token}\``);
+    if (in58 && !in595) {
+      details.push(`FAILURE_TOKEN: contract: "${token}" is in § 5.8 but not in § 5.9.5`);
+    } else if (in595 && !in58) {
+      details.push(`FAILURE_TOKEN: contract: "${token}" is in § 5.9.5 but not in § 5.8`);
+    } else if (!in58 && !in595) {
+      details.push(`FAILURE_TOKEN: contract: "${token}" is missing from both § 5.8 and § 5.9.5`);
+    }
+  }
+}
+
 function inspectInstructionConsistency(root = ROOT) {
   const files = loadFiles(root);
   const details = [];
@@ -481,6 +672,8 @@ function inspectInstructionConsistency(root = ROOT) {
   checkArtifacts(files, details, notes);
   checkSubagents(files, root, details);
   checkDestructiveGit(files, details);
+  checkPathResolution(files, details, notes);
+  checkFailureTokens(files, details);
   return { details, notes };
 }
 

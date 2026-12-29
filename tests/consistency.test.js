@@ -411,3 +411,89 @@ describe('fixtures stay out of the real repository', () => {
     assert.equal(fs.existsSync(dir), false);
   });
 });
+
+describe('path resolution block (FR-009, FR-013)', () => {
+  const PATH_START = '<!-- path-resolution:start -->';
+  const PATH_END = '<!-- path-resolution:end -->';
+
+  function canonicalBlock(dir) {
+    const contract = fs
+      .readFileSync(path.join(dir, '.agents/contracts/spec-package.md'), 'utf8')
+      .replace(/\r\n/g, '\n');
+    const start = contract.indexOf(PATH_START);
+    const end = contract.indexOf(PATH_END) + PATH_END.length;
+    assert.ok(start !== -1 && end !== -1, 'contract must carry the canonical block');
+    return contract.slice(start, end);
+  }
+
+  it('desyncing the canonical block in one skill fails (nghĩa vụ chứng minh 2)', () => {
+    const dir = makeTree();
+    edit(dir, '.agents/skills/develop/SKILL.md', (t) =>
+      t.replace(
+        'Follow contract § 5.9. Every skill that carries this block carries it byte-for-byte; do not reword it here.',
+        'Follow contract § 5.9 (see above). Every skill that carries this block carries it byte-for-byte; do not reword it here.'
+      )
+    );
+    expectFail(dir, 'PATH_RESOLUTION', 'develop/SKILL.md');
+  });
+
+  it('deleting the block entirely from one of the 22 skills fails', () => {
+    const dir = makeTree();
+    edit(dir, '.agents/skills/qa/SKILL.md', (t) => {
+      const start = t.indexOf(PATH_START);
+      const end = t.indexOf(PATH_END) + PATH_END.length;
+      assert.ok(start !== -1 && end !== -1, 'qa/SKILL.md must carry the block before it can be deleted');
+      return t.slice(0, start) + t.slice(end);
+    });
+    expectFail(dir, 'PATH_RESOLUTION', 'qa/SKILL.md');
+  });
+
+  it('adding the block to a skill outside the 22-list (caveman) fails', () => {
+    const dir = makeTree();
+    const block = canonicalBlock(dir);
+    appendTo(dir, '.agents/skills/caveman/SKILL.md', block);
+    expectFail(dir, 'PATH_RESOLUTION', 'caveman/SKILL.md');
+  });
+
+  it('removing a token from the § 5.8 ownership matrix fails (FAILURE_TOKEN)', () => {
+    const dir = makeTree();
+    edit(dir, '.agents/contracts/spec-package.md', (t) =>
+      t.replace('| `PROJECTS_NOT_SET` | user / platform engineer |\n', '')
+    );
+    expectFail(dir, 'FAILURE_TOKEN', 'PROJECTS_NOT_SET');
+  });
+
+  it('UT-011: removing "Remove trailing slash" from the block inside the contract fails PATH_RESOLUTION (bước 0)', () => {
+    const dir = makeTree();
+    edit(dir, '.agents/contracts/spec-package.md', (t) =>
+      t.split('Remove trailing slash').join('(trailing slash kept as-is)')
+    );
+    expectFail(dir, 'PATH_RESOLUTION', 'Remove trailing slash');
+  });
+
+  it('UT-011: removing "create it recursively if not exists" from the block inside the contract fails PATH_RESOLUTION (bước 0)', () => {
+    const dir = makeTree();
+    edit(dir, '.agents/contracts/spec-package.md', (t) =>
+      t.split('create it recursively if not exists').join('(leave it to the user to create)')
+    );
+    expectFail(dir, 'PATH_RESOLUTION', 'create it recursively');
+  });
+
+  it('UT-012: a hardcoded docs/tasks/REQ- line outside the block in a skill with no allowlist entry (design) fails; triage and handoff stay clean unmodified', () => {
+    const dir = makeTree();
+    appendTo(dir, '.agents/skills/design/SKILL.md', 'See `docs/tasks/REQ-000001-example/design.md` for context.');
+    const r = expectFail(dir, 'PATH_RESOLUTION', 'hardcoded package path outside the canonical block');
+    assert.ok(
+      r.details.some((d) => d.startsWith('PATH_RESOLUTION:') && d.includes('design/SKILL.md')),
+      'failure must point at design/SKILL.md'
+    );
+    assert.ok(
+      !r.details.some((d) => d.includes('triage/SKILL.md') || d.includes('handoff/SKILL.md')),
+      'triage and handoff must stay clean with their own unmodified content'
+    );
+  });
+
+  it('a clean tree passes', () => {
+    expectPass(makeTree());
+  });
+});

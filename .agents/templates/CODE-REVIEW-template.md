@@ -1,7 +1,7 @@
 # Code Review
 
 > When filled: write the body in **Vietnamese**. Keep severities/IDs in English.  
-> Path: `docs/tasks/<PACKAGE>/reviews/TASK-<NNN>-code-review.md`  
+> Path: `docs_root/<PACKAGE>/reviews/TASK-<NNN>-code-review.md` (docs/tasks/ by default — contract § 5.9)  
 > Review does **not** silently fix application code.
 
 ## Metadata

@@ -2,6 +2,8 @@
 
 Đây là **sample completed lifecycle** (minh họa), không phải feature thật của ứng dụng.
 
+Bố cục package ví dụ này **không đổi** theo `mode` (`single` hay `multi`) — chỉ `docs_root` (vị trí thư mục cha chứa package) thay đổi theo contract § 5.9; cấu trúc bên trong một package luôn giữ nguyên.
+
 Trong repo đích, package sống tại:
 
 ```text

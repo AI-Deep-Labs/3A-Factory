@@ -8,10 +8,12 @@ Canonical templates for Feature-local Spec Package
 A **Spec Package** is the linked, traceable set of artifacts for **one** feature under:
 
 ```text
-docs/tasks/REQ-<NNNNNN>-<slug>/
+docs_root/REQ-<NNNNNN>-<slug>/ (docs/tasks/ by default — contract § 5.9)
 ```
 
 Spec is a **package**, not a single document.
+
+This layout does not change across `mode` (`single` vs `multi`); only the containing `docs_root` differs (contract § 5.9).
 
 Contract: `.agents/contracts/spec-package.md`
 Manifest schema: `.agents/schemas/spec-package-manifest.schema.json`

@@ -12,9 +12,9 @@ Save Markdown files in the project so later agents can reuse them.
 
 ## Output contract
 - **Document body language: Vietnamese** (unless the user explicitly requests English). Keep standard technical terms in English when clearer.
-- Paths (Feature-local Spec Package — greenfield):
-  - Feature package: `docs/tasks/REQ-<NNNNNN>-<slug>/` (`raw.md`, `discovery.md`, `requirements.md`, `analysis.md`, `design.md`, `tasks.md`, `acceptance.md`, …)
-  - Package ADR: `docs/tasks/REQ-<NNNNNN>-<slug>/decisions/ADR-<NNNNNN>-<slug>.md`
+- Paths (Feature-local Spec Package — greenfield; see contract § 5.9 for `docs_root` resolution):
+  - Feature package: `docs_root/REQ-<NNNNNN>-<slug>/` (default `docs/tasks/`; `raw.md`, `discovery.md`, `requirements.md`, `analysis.md`, `design.md`, `tasks.md`, `acceptance.md`, …)
+  - Package ADR: `docs_root/REQ-<NNNNNN>-<slug>/decisions/ADR-<NNNNNN>-<slug>.md`
   - Project-wide ADR: `docs/decisions/ADR-<NNNNNN>-<slug>.md`
   - Review / QA evidence: under the same package (`reviews/`, `qa/`) or package `release/`
   - Compact handoff: `docs/misc/compact/HANDOFF-*.md`

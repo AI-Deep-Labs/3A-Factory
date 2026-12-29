@@ -17,6 +17,8 @@
 
 In those cases: answer normally or run that skill; do **not** create `docs/tasks/REQ-*`; do **not** force Spec Package intake.
 
+In `mode: "multi"`, "do not create" and "do not force" apply the same way, scoped to `target_project`'s own repo once one is resolved.
+
 ## Constraints (when applicable)
 
 By reading this file under an applicable case above, you must completely disable any default internal planning modes, autonomous file creation outside the canonical workflow, or hidden artifacts.
@@ -25,6 +27,8 @@ By reading this file under an applicable case above, you must completely disable
 2. **No Hidden Artifacts**: NEVER create `implementation_plan.md`, `task.md`, `walkthrough.md`, or arbitrary scratchpads in hidden agent-specific configuration folders (e.g., `.gemini`, `.cursor`, `.claude`).
 3. **No Internal Loops**: Disable any internal `<thinking>` loops that result in writing plans outside the canonical workflow.
 4. **Canonical Workflow ONLY**: ALL plans, requirements, and documents MUST strictly follow the Greenfield Feature-local Spec Package architecture and be created explicitly under `docs/tasks/REQ-*`.
+
+   In `mode: "multi"`, "`docs/tasks/REQ-*`" above means `docs_root/REQ-*` resolved per contract § 5.9 (the per-subproject or, when `override == true`, workspace-wide path) — never the workspace root itself.
 5. **No coding from raw requirements**: You must strictly require the Spec Package and user approvals (`APPROVED_SPEC_PACKAGE`, etc.) before executing application code changes.
 
 ## Roles

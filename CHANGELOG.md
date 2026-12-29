@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.4.0] - 2026-12-29
+
+Workspace nhiều dự án (`mode: "multi"`): một workspace có thể gom nhiều repo con độc lập, dùng chung thuật toán resolve đường dẫn với `mode: "single"`. Bản minor, tương thích ngược hoàn toàn: cấu hình ba khóa cũ suy ra `mode = "single"`, `projects = []` và resolve y hệt trước đây. Chi tiết, cách nâng cấp, năm hạn chế đã biết và cảnh báo rollback: `release-notes/4.4.0.md`.
+
+### Added
+- **`mode` và `projects[]`** trong `.agents/configs/spec_config.json`: `mode: "multi"` khai báo workspace nhiều repo con, mỗi `projects[].root` là một repo git riêng (`{ "name": string, "root": string }`).
+- **Bốn token lỗi mới**: `PROJECTS_NOT_SET`, `PROJECT_ROOT_INVALID`, `TARGET_PROJECT_AMBIGUOUS`, `CROSS_PROJECT_SPLIT_REQUIRED` (contract § 5.9.5 và § 5.8).
+- **Khóa `project` tùy chọn trong `manifest.yaml`**: `projects[].name` của dự án con mà package thuộc về; vắng mặt hoặc rỗng nghĩa là cấp workspace hoặc `mode: "single"`.
+- **Release notes**: `release-notes/4.4.0.md`.
+
+### Changed
+- Khối path-resolution (22/25 skill) thêm bước chọn `target_project` khi `mode == "multi"`, dùng chung một thuật toán cho cả hai mode (contract § 5.9.3).
+- `README.md`: mục mới **Workspace nhiều dự án (`mode: "multi"`)** — năm hạn chế, một điểm cố ý lệch (tiền tố nhánh `feature/` không áp dụng — A-01) và hai quy tắc đánh số theo `override`; version badge và link release notes đồng bộ `4.4.0`.
+
+### Known limitations
+- `.agents/` ở gốc workspace `multi` không nằm trong repo git nào → không có lịch sử git cho tooling; `--force` chỉ còn lưới an toàn `.bak`.
+- Không có đường migrate từ `single` sang `multi`.
+- Agent phải chạy tại gốc workspace; mở agent bên trong một dự án con nằm ngoài phạm vi.
+- REQ sửa chính tooling trong workspace `multi` không được pipeline commit (topology git, không phải chính sách).
+- Không có thay đổi nguyên tử xuyên repo; các REQ anh em được điều phối thủ công.
+
 ## [4.3.0] - 2026-12-25
 
 Bổ sung hai skill biên soạn tài liệu kỹ thuật dùng chung cho mọi agent (`build-docs-sdd`, `build-docs-api-spec`). Bản minor, tương thích ngược hoàn toàn: không đổi contract, schema, state machine hay approval gate. Chi tiết, cách nâng cấp và cảnh báo rollback: `release-notes/4.3.0.md`.

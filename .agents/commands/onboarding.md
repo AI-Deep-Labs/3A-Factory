@@ -1,6 +1,6 @@
 ---
 name: onboarding
-description: "Onboard ONE repo into 3A-Factory — create docs/, agent context (CLAUDE/GEMINI/AGENTS), explore codebase, write docs/project_overview.md. Create nothing outside the current repo."
+description: "Onboard ONE repo, or one multi-project workspace, into 3A-Factory — create docs/, agent context (CLAUDE/GEMINI/AGENTS), explore codebase, write docs/project_overview.md. In `mode: \"single\"` create nothing outside the current repo; in `mode: \"multi\"` create nothing outside the workspace root and its declared `projects[].root`."
 argument-hint: "[optional hints about stack/repo role]"
 ---
 
@@ -8,9 +8,9 @@ argument-hint: "[optional hints about stack/repo role]"
 
 ## Goal
 
-1. Bring **one repo** onto the full 3A-Factory workflow.
+1. Bring **one repo** (`mode: "single"`) or **one workspace of sibling repositories** (`mode: "multi"`) onto the full 3A-Factory workflow.
 2. Provide enough **project context** for later agent work (`project-manager` / `grill-me` / …).
-3. Create `docs/` **inside the current repo**.
+3. Create `docs/` **inside the current repo**; in `mode: "multi"` also create `<project.root>/docs/` for every declared subproject.
 4. Create / extend / update the agent context file **for the current agent only** (do not wipe user-authored content — only add missing sections).
 
 ## Agent detection
@@ -27,8 +27,8 @@ Determine which agent is running **this session**:
 
 ## Hard scope
 
-- Operate only in the **current repo** (cwd / user-specified repo).
-- **Do not** create repos, folders, or files **outside** that repo.
+- Operate only in the **current repo** (cwd / user-specified repo). In `mode: "multi"` the cwd is the **workspace root** and the declared `projects[].root` directories are in scope as well.
+- **Do not** create repos, folders, or files **outside** that repo — in `mode: "multi"`, outside the workspace root and its declared `projects[].root`. **Never** create a Git repository; `projects[].root` must already be one.
 - **Do not** replace `project-manager` — finish onboarding before running a REQ pipeline.
 
 
@@ -75,7 +75,7 @@ Batch questions (not one-at-a-time grilling), while scanning the repo:
 2. Agent tooling (if not present after package install):
   - Prompt / run 3a-factory install **into this repo** (`npx 3a-factory` or equivalent) for skills/commands/rules — **do not** clone extra repos.
   - Ensure agent-native folders exist via installer: `.claude/skills|commands`, `.gemini/commands` → `.agents/skills`, `.cursor/rules/*.mdc` + `ai-workflow.mdc` — plus shared `AGENTS.md` / `.agents/{templates,contracts,schemas,skills}` / `docs/`. Do not expect `.cursor/skills` or `.gemini/skills` mirrors.
-3. Do not create `docs/` or workflow files in parent/sibling directories.
+3. Do not create `docs/` or workflow files in **parent** directories. Sibling directories only in `mode: "multi"`, and then only `<project.root>/docs/` for a declared, validated subproject — never workflow files, never `docs/tasks/`.
 
 ---
 
@@ -162,7 +162,7 @@ Keep it short:
 - [ ] `AGENTS.md` filled with project context
 - [ ] Agent-specific context file created/updated **only for current agent** (Claude → `CLAUDE.md`, Gemini → `GEMINI.md`, Cursor → rules only)
 - [ ] `docs/project_overview.md` created/updated (**Vietnamese**)
-- [ ] No artifacts outside the current repo; no context files for other agents
+- [ ] No artifacts **outside the current repo** (`mode: "multi"`: outside the workspace root and the declared `projects[].root`); no context files for other agents
 - [ ] User knows how to start the next REQ (natural language or slash override)
 
 

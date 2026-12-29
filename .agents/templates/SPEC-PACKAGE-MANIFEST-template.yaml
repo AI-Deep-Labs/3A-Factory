@@ -5,6 +5,7 @@ slug: {{SLUG}}
 title: "{{TITLE}}"
 risk: {{RISK}}
 status: new
+# project: <target-project-name>   # optional; set it only when spec_config mode is "multi"
 
 artifacts:
   raw: raw.md

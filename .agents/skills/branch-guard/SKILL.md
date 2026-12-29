@@ -20,11 +20,43 @@ Keep Git safe at three checkpoints. The role rule is contract § 5.10 and the co
 - This skill never pushes, never merges, never writes `manifest.yaml` (it returns a report and PM writes the patch), and never marks a task `done`.
 - **Never** suggest or run anything that discards user changes: no force options, no hard reset, no clean, no checkout of files over changes. The only options offered for a dirty tree are commit or stash of the listed paths.
 
+<!-- path-resolution:start -->
+### Path resolution (spec_config override)
+Follow contract § 5.9. Every skill that carries this block carries it byte-for-byte; do not reword it here.
+- Read `.agents/configs/spec_config.json`.
+- Compatibility defaults: a missing `mode` means `mode = "single"`; a missing `projects` means `projects = []`. A three-key config therefore resolves exactly as it did before `mode` existed.
+- Missing file, or JSON parse error (`CONFIG_MALFORMED`): treat it as `override == false`, `mode = "single"`, `projects = []`.
+- If `mode == "multi"` and `projects` is missing or empty -> fail with `PROJECTS_NOT_SET`.
+- If `mode == "multi"` and any `projects[]` entry breaks the validity rules of § 5.9.2 -> fail with `PROJECT_ROOT_INVALID`.
+- `mode == "single"`:
+  - If `override == true`:
+    - **Validate `project`**: Must be a non-empty string. If empty or not a string, halt with error token `PROJECT_NOT_SET`.
+    - **Validate `path`**: Must be a non-empty string, and the directory must exist and be accessible (readable/writable). If empty, non-existent, or inaccessible, halt with error token `CONFIG_PATH_INVALID`.
+    - **Standardize `path`**: Remove trailing slash (`/` or `\`).
+    - Set `docs_root = <path>/<project>/tasks/`.
+    - Ensure `<path>/<project>/tasks/` directory exists (create it recursively if not exists).
+  - Otherwise (`override == false`):
+    - Use default `docs_root = <repo_root>/docs/tasks/`.
+- `mode == "multi"`: determine `target_project` per § 5.9.3 (if it cannot be decided, ask one question and emit `TARGET_PROJECT_AMBIGUOUS`; never guess). `target_project` is still needed for the branch name and for the manifest `project` key even where it does not change `docs_root`. Then:
+  - If `override == true` (the five steps below are identical to `mode == "single"`, word for word):
+    - **Validate `project`**: Must be a non-empty string. If empty or not a string, halt with error token `PROJECT_NOT_SET`.
+    - **Validate `path`**: Must be a non-empty string, and the directory must exist and be accessible (readable/writable). If empty, non-existent, or inaccessible, halt with error token `CONFIG_PATH_INVALID`.
+    - **Standardize `path`**: Remove trailing slash (`/` or `\`).
+    - Set `docs_root = <path>/<project>/tasks/`.
+    - Ensure `<path>/<project>/tasks/` directory exists (create it recursively if not exists).
+    - The external knowledge base is **not** split per subproject: the whole workspace shares this one directory, so REQ numbers there are one flat sequence in creation order.
+  - Otherwise (`override == false`), `target_project` resolved:
+    - Use `docs_root = <repo_root>/<target_project.root>/docs/tasks/`. Each subproject owns its own sequence and starts at `REQ-000001`.
+  - Otherwise (`override == false`), workspace-level request (documentation / tooling only, § 5.9.7):
+    - Use `docs_root = <repo_root>/docs/tasks/`.
+- Package directory: `docs_root/REQ-<NNNNNN>-<slug>/`.
+<!-- path-resolution:end -->
+
 ## Canonical command sequences
 
 The two blocks below are the only Git commands this skill runs. Each line is one single Git command that works in every shell (no pipes, no `&&`). Tests extract these blocks, replace the placeholders and run them in a throwaway repository, so keep the markers and the `NAME: command` shape.
 
-Placeholders: `<PKG>` package path relative to the repo root; `<BRANCH>` branch name; `<BASE>` base ref; `<START>` start point; `<TARGET>` ref to compare against; `<FILE>` one file; `<PATHS>` and `<SCOPE hoặc PKG>` a list of literal paths; `<MESSAGE_FILE>` path of the commit message file (see "Commit message"); `<REQ-ID>` e.g. `REQ-000003`.
+Placeholders: `<PKG>` package path relative to the working directory the commands run in — the repo root in `mode: "single"`, and `<repo_root>/<target_project.root>` in `mode: "multi"` (see "Working directory" below); `<BRANCH>` branch name; `<BASE>` base ref; `<START>` start point; `<TARGET>` ref to compare against; `<FILE>` one file; `<PATHS>` and `<SCOPE hoặc PKG>` a list of literal paths; `<MESSAGE_FILE>` path of the commit message file (see "Commit message"); `<REQ-ID>` e.g. `REQ-000003`.
 
 <!-- git-commands:setup -->
 ```text
@@ -65,7 +97,7 @@ CLOSED: git log --all -F "--grep=docs(<REQ-ID>): close spec package" --format=%h
 
 Rules for running them:
 
-- `DIRTY` runs from the repo root. `<PKG>` is relative to the repo root. Read the `-z` output verbatim (entries are separated by NUL; do not trim leading spaces; the path starts after the 3-character status).
+- **Working directory.** In `mode: "single"` every command in these blocks runs from the repo root and `<PKG>` is relative to the repo root — unchanged. In `mode: "multi"` with a resolved `target_project`, every command runs with the working directory `<repo_root>/<target_project.root>` (that directory is the Git repository) and `<PKG>` is relative to **that** working directory: `docs_root = <repo_root>/web/docs/tasks/REQ-…` gives `<PKG> = docs/tasks/REQ-…`, not `web/docs/tasks/REQ-…`. In `mode: "multi"` for a workspace-level REQ, **no command in these blocks runs at all** (see Phase A row 1). **Never run a Git command at the workspace root.** Read the `-z` output verbatim (entries are separated by NUL; do not trim leading spaces; the path starts after the 3-character status).
 - If `docs_root` is outside the repo, drop the whole `":(exclude,top)<PKG>"` part and run no Git command in the outside knowledge base. `HASPKG`, `GUARD`, `HASH` and the package comparison are skipped for a package outside the repo.
 - No `origin` remote (`REMOTE` prints nothing): skip `FETCH`. `FETCH` fails (for example offline): use the refs that exist and say so in the report.
 - `SWITCH`, `TRACK`, `CREATE` or `CREATE_UNBORN` fails: return `BRANCH_SWITCH_BLOCKED`, leave every file as it is, do not retry with a force option or a discarding command.
@@ -89,7 +121,9 @@ raw.md (+ analysis.md if present) → infer REQ type for the branch prefix
 
 ### 2. Decision table
 
-Go from the top and stop at the first row that matches. A REQ branch is a branch named `<any prefix>/<REQ-id>-<slug>` (exact match of id and slug), so an older `feature/…` branch is accepted.
+Go from the top and stop at the first row that matches. A REQ branch is a branch named `<any prefix>/<REQ-id>-<slug>` (exact match of id and slug), so an older `feature/…` branch is accepted. The prefix may itself contain `/`: in `mode: "multi"` the branch is `<feat|fix|refactor|imp|vendor>/<target_project.name>/<REQ-id>-<slug>`, three segments, and it is a REQ branch of this REQ exactly like the two-segment form.
+
+In `mode: "multi"`, a workspace-level REQ reaches row 1 **from the configuration alone**: the workspace root is not a Git repository, so `INSIDE` is not run there. This is also the shield against `INSIDE` reporting `true` because the workspace root happens to sit inside an unrelated parent repository.
 
 | # | Situation | Action |
 |---|---|---|
@@ -105,7 +139,7 @@ Go from the top and stop at the first row that matches. A REQ branch is a branch
 
 Rows 5, 6, 8 and the user's choice after rows 7 and 9 all go through "Package protection" below. Row 4 does not (no commit exists).
 
-**Finding branches.** Run `FETCH` (when `origin` exists), then `FIND`. Strip the prefix `refs/heads/` or `refs/remotes/origin/`, merge duplicate names, ignore `origin/HEAD`, and keep names that match `<prefix>/<REQ-id>-<slug>`.
+**Finding branches.** Run `FETCH` (when `origin` exists), then `FIND`. Strip the prefix `refs/heads/` or `refs/remotes/origin/`, merge duplicate names, ignore `origin/HEAD`, and keep names that **end with** `/<REQ-id>-<slug>`; whatever comes before may contain `/`.
 
 **Choosing the base.**
 
@@ -122,7 +156,7 @@ Rows 5, 6, 8 and the user's choice after rows 7 and 9 all go through "Package pr
 
 If the user chose "from the base" at row 9, `<START>` is `<BASE>`; if "from HEAD", `<START>` is `HEAD`.
 
-**Branch name.** `<feat|fix|refactor|imp|vendor>/<REQ-id>-<slug>`. Infer the prefix from `raw.md`:
+**Branch name.** `single`: `<feat|fix|refactor|imp|vendor>/<REQ-id>-<slug>`. `multi` with a `target_project`: `<feat|fix|refactor|imp|vendor>/<target_project.name>/<REQ-id>-<slug>`. Infer the prefix from `raw.md`:
 
 | Signal | Prefix |
 |---|---|
@@ -145,7 +179,7 @@ If the type is ambiguous, ask one question: `Prefix nhánh cho REQ này là gì?
 
 A package committed only on an unmerged REQ branch is not in the working tree of the base branch.
 
-- **Allocating an id:** run `IDS` (no `fetch` needed). Take the largest REQ number from the directory names under `docs_root` **and** from the branch names that end with `/REQ-<NNNNNN>-<slug>`; `next = max + 1` (none → `000001`). Outside a Git repo only directory names count.
+- **Allocating an id:** run `IDS` (no `fetch` needed). Take the largest REQ number from the directory names under `docs_root` **and** from the branch names that end with `/REQ-<NNNNNN>-<slug>`; `next = max + 1` (none → `000001`). Outside a Git repo only directory names count. In `mode: "multi"` `IDS` runs in `<repo_root>/<target_project.root>`, so it lists only that repository's refs, and the directory scan already uses that subproject's `docs_root`. Each subproject therefore starts at `REQ-000001` with **no change to this algorithm**.
 - **User asks for a REQ whose package is not in `docs_root`:** run `FIND` (a `fetch` is optional), keep names with that REQ id. None → `PACKAGE_NOT_FOUND`. Exactly one → `BRANCH_PACKAGE_ELSEWHERE`: PM states the branch name and **asks** before switching. More than one → `BRANCH_MISMATCH`.
 - **User agrees:** run `DIRTY` without the exclusion; anything printed → `BRANCH_DIRTY`. Otherwise `SWITCH` (local) or `TRACK` (remote only) with the package protection above. After the switch PM looks for the package again; still missing → `PACKAGE_NOT_FOUND`.
 
@@ -193,7 +227,7 @@ Commit message (Conventional Commits; type = branch prefix, one of `feat`, `fix`
 <type>(<REQ-ID>): <TASK-NNN> - <task title>
 
 Refs: <requirement ids of the task>
-Evidence: docs/tasks/<PACKAGE>/reviews/<TASK-NNN>-implementation.md
+Evidence: docs_root/<PACKAGE>/reviews/<TASK-NNN>-implementation.md
 ```
 
 A package that is gitignored or outside the repo is not added with a force option; the commit holds the scope only and the flow continues.

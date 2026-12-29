@@ -1,7 +1,7 @@
 # Convergence Report
 
 > When filled: write the body in **Vietnamese**. Keep result tokens in English.  
-> Path: `docs/tasks/<PACKAGE>/qa/converge-report.md`  
+> Path: `docs_root/<PACKAGE>/qa/converge-report.md` (docs/tasks/ by default — contract § 5.9)  
 > Runs only after QA PASSED. Does **not** mark package `done` or deploy.
 
 ## Metadata
