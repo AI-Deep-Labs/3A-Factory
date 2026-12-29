@@ -51,11 +51,11 @@ approval:
     approved_at: null
 
 execution:
-  current_task: TASK-007
-  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006"]
+  current_task: TASK-008
+  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007"]
   blocked_tasks: []
   attempts: {}
-  last_activity_at: "2026-12-29T09:30:00Z"
+  last_activity_at: "2026-12-29T10:30:00Z"
   last_activity_by: project-manager
 
 review:
@@ -75,7 +75,9 @@ review:
     - "Non-blocking WARNING on TASK-006: developer's own implementation-evidence file misreports the diff stat for project-manager/SKILL.md as 57 insertions/15 deletions; the real git diff --numstat is 50/9 (even the combined 3-file working-tree total is only 56/14, so 57/15 for one file is arithmetically impossible). Independent hash/hunk-diff/test verification confirms the actual code change is correct and fully in scope - this is a documentation-accuracy slip in the evidence file only, not a code defect. Optional backlog item: correct the number in reviews/TASK-006-implementation.md; does not block any gate."
     - "TASK-007 review PASSED (one of the most complex tasks: new Phase B.5 with 6 steps, 8 conditional-rewrite statements, Phase D/E updates, onboarding's first canonical block). Block placement and content independently verified byte-identical to the contract by direct string diff (stronger than hashing). All 8 rewritten statements read and matched word-for-word against design.md DES-FLOW-006's table, each gated on mode=='multi', single-mode meaning unchanged for each; statement 5 confirmed to carry the required BR-006 safety sentence verbatim. Phase D item 13 grep gives exactly 2 lines as required (old single sentence verbatim + new substantive multi sentence, not a stub). Phase E confirmed to print mode and projects[]. C-03 (never creates docs/tasks/ itself) and no-pre-creation of docs/decisions or docs/misc confirmed still true in both branches. commands/onboarding.md confirmed untouched, correctly deferred to TASK-010 per design.md's own file list. validate-all ALL_PASSED; npm test 352/352 unchanged."
     - "Resolved, non-blocking: PM raised a concern that the developer's reported canonical-block hash (d995de78...) differed from the established constant (281326868f...) and looked malformed. Reviewer investigated fully: both are valid 64-character hex SHA-256 values: the difference is purely a trailing-newline byte-boundary convention when extracting the block (the developer's extraction had no trailing newline after the end-marker, the established convention adds one) - not corrupted content. Direct string-diff of the two files' blocks (no hashing at all) confirms zero difference. No code defect; PM's own flag of the hex length was itself mistaken, corrected by the reviewer."
-  reviewed_at: "2026-12-29T10:00:00Z"
+    - "TASK-008 review PASSED (highest-stakes task so far: edits branch-guard's own git command blocks). C-12 re-verified independently from the true predecessor commit (62c4916): both <!-- git-commands:setup/commit --> blocks diffed byte-identical, zero hunks inside either block across the whole 8-hunk change. All 7 edits (6 DES-FLOW-003 items + 1 B-3 Evidence-line fix) confirmed by direct read; the feature/ legacy-branch clause confirmed verbatim; :27-equivalent (no longer unconditional repo-root) and :68-equivalent (cwd rule, -z tail intact) confirmed mutually consistent; branch naming confirmed additive (single sentence preserved, multi added alongside); section 4's next=max+1 algorithm confirmed untouched; Result tokens table and Phase B/C confirmed genuinely untouched. validate-all ALL_PASSED; npm test 352/352; tests/branch-guard.test.js specifically 68/68 and confirmed NOT itself modified (git diff against predecessor empty)."
+    - "FORWARD NOTE for TASK-013's implementer (flagged by developer, independently verified sound by reviewer, non-blocking today): the new Working directory section (now around branch-guard:100) contains an illustrative example mandated verbatim by design.md DES-FLOW-003 and echoed in acceptance.md AC-013, containing the literal string docs/tasks/REQ-... twice. This is not a real hardcode and not avoidable by rephrasing (design.md requires this exact example). No mechanism today is affected (PATH_HARDCODE_ALLOWLIST / checkPathResolution don't exist yet - confirmed by grep, they are TASK-013's own deliverable). When TASK-013 builds that drift-check, its PATH_HARDCODE_ALLOWLIST (currently spec'd with 4 entries: handoff, build-docs-sdd, project-manager, onboarding) will need a 5th entry for branch-guard, or this line will false-positive as a hardcode. TASK-013's developer must read this note before building the allowlist table."
+  reviewed_at: "2026-12-29T11:00:00Z"
 
 qa:
   unit_test: pending
@@ -96,3 +98,4 @@ git:
     TASK-004: "6ce27c2"
     TASK-005: "76962bd"
     TASK-006: "8997634"
+    TASK-007: "62c4916"
