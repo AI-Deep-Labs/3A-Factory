@@ -340,7 +340,7 @@ Ba skill mang khối canonical; `qa-issues`, `caveman`, `release-manager` **khô
 
 ### TASK-005 — `triage`: khối canonical + dọn hardcode tự mâu thuẫn
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: medium
@@ -398,7 +398,7 @@ Thay khối cũ bằng khối canonical và dọn **bốn** chỗ hardcode `docs
 
 ### TASK-006 — `project-manager`: khối + xác định `target_project` + tra cứu đa subproject
 
-- Status: draft
+- Status: review
 - Priority: must
 - Owner: `developer`
 - Risk: high

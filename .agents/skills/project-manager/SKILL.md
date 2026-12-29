@@ -49,6 +49,21 @@ Classify the user message:
 
 Only `lifecycle` | `continue_req` | `approval_reply` (after confirm if ambiguous) proceed.
 
+### Target project gate (`mode: "multi"` only)
+
+Runs **only** when the intent just matched is `lifecycle` or `continue_req`, **and only** when `.agents/configs/spec_config.json` has `mode == "multi"`. When `mode` is absent or `"single"`, this gate does not exist — skip straight to **Then** below; nothing here changes the `single` flow.
+
+Determine `target_project` (contract § 5.9 / design DES-FLOW-002), in order:
+
+1. The user names a subproject, or gives a path that falls under exactly one `projects[].root` → `target_project` = that entry.
+2. The files/paths mentioned in the request fall entirely under exactly one `projects[].root` → `target_project` = that entry.
+3. The request is workspace-level documentation/tooling and names no subproject file → `target_project` = workspace level.
+4. Nothing matches, or more than one `projects[].root` matches:
+   - More than one root matches **and** the request needs code changes → `CROSS_PROJECT_SPLIT_REQUIRED`: stop, ask the user to split the request into one REQ per repository.
+   - Otherwise → `TARGET_PROJECT_AMBIGUOUS`: stop and ask **one** question listing `projects[].name` plus "workspace level (documentation / tooling)"; never guess.
+
+`target_project` carries forward into Package resolution, the Branch step, and the manifest `project` key.
+
 ### Then
 
 1. Run **Onboarded detection**.
@@ -118,26 +133,51 @@ PM → read manifest → determine next skill → read subagents.json
 - **ZERO BIAS ENFORCEMENT:** You are a Supervisor. You read state, you delegate to subagents, you wait for reports, and you update the state. You DO NOT write application code or perform code reviews yourself.
 - **NO BLOCKING WAIT MODALS:** Never use the ask-the-user capability as a status update. Subagent execution is asynchronous; the platform handles the waiting state silently.
 - **PM is the sole writer of state:** Subagents only return reports. PM is the ONLY role that modifies `manifest.yaml` and the task `Status` field in `tasks.md`.
-- Natural stops: approval wait, `grill-me` (one question per turn), `awaiting_user_review`, `blocked`, `PACKAGE_CONFLICT`, `ONBOARDING_REQUIRED`, user stop.
+- Natural stops: approval wait, `grill-me` (one question per turn), `awaiting_user_review`, `blocked`, `PACKAGE_CONFLICT`, `ONBOARDING_REQUIRED`, `TARGET_PROJECT_AMBIGUOUS`, `CROSS_PROJECT_SPLIT_REQUIRED`, user stop.
 - Do **not** auto-deploy; do **not** auto-approve.
 
 ## Package resolution
 1. Valid package path under `docs_root` → use.
 2. Else REQ id → exactly one `docs_root/REQ-<NNNNNN>-*/`.
+2b. `mode == "multi"`: look up the REQ id under the workspace-level `docs_root` **and** under every `<projects[].root>/docs/tasks/`.
+   - Exactly one location has it → use that location.
+   - More than one subproject has it → **ask** the user to choose (list each `name`, its package path, and the title read from its manifest). Do **not** report `PACKAGE_CONFLICT` for this: a duplicate REQ id across subprojects is expected, since each subproject starts its own sequence at `REQ-000001`. `PACKAGE_CONFLICT` still means only one thing — two directories with the same REQ id **within the same `docs_root`** — and this cross-subproject lookup is a distinct case that never produces that token.
+   - No location has it → continue to item 4.
 3. Multiple → `PACKAGE_CONFLICT`. None + new requirement text → start with `triage`.
-4. REQ id with no directory in `docs_root`: the package may be committed on an unmerged REQ branch. Ask `release_manager` to look it up (branch-guard § 4): no branch → `PACKAGE_NOT_FOUND`; exactly one branch → `BRANCH_PACKAGE_ELSEWHERE`: tell the user the branch name and **ask** before switching; several branches → `BRANCH_MISMATCH`. When the user agrees, `release_manager` switches (with the package protection of branch-guard § 3); PM then resolves the package again; still missing → `PACKAGE_NOT_FOUND`.
+4. REQ id with no directory in `docs_root`: the package may be committed on an unmerged REQ branch. Ask `release_manager` to look it up (branch-guard § 4): no branch → `PACKAGE_NOT_FOUND`; exactly one branch → `BRANCH_PACKAGE_ELSEWHERE`: tell the user the branch name and **ask** before switching; several branches → `BRANCH_MISMATCH`. When the user agrees, `release_manager` switches (with the package protection of branch-guard § 3); PM then resolves the package again; still missing → `PACKAGE_NOT_FOUND`. In `mode: "multi"`, this lookup runs inside `target_project`'s repo.
 5. Do not write new feature artifacts under legacy `docs/requirements|designs|reviews|qa`.
 
+<!-- path-resolution:start -->
 ### Path resolution (spec_config override)
-Follow contract § 5.9:
+Follow contract § 5.9. Every skill that carries this block carries it byte-for-byte; do not reword it here.
 - Read `.agents/configs/spec_config.json`.
-- If file exists, JSON valid, and `override == true`:
-  - Validate `project` is non-empty string; if empty -> fail with `PROJECT_NOT_SET`.
-  - Validate `path` exists and is accessible; if invalid -> fail with `CONFIG_PATH_INVALID`.
-  - Resolve `docs_root = <path>/<project>/tasks/`.
-- Otherwise (missing file, JSON parse error, or `override == false`):
-  - Use default `docs_root = <repo_root>/docs/tasks/`.
+- Compatibility defaults: a missing `mode` means `mode = "single"`; a missing `projects` means `projects = []`. A three-key config therefore resolves exactly as it did before `mode` existed.
+- Missing file, or JSON parse error (`CONFIG_MALFORMED`): treat it as `override == false`, `mode = "single"`, `projects = []`.
+- If `mode == "multi"` and `projects` is missing or empty -> fail with `PROJECTS_NOT_SET`.
+- If `mode == "multi"` and any `projects[]` entry breaks the validity rules of § 5.9.2 -> fail with `PROJECT_ROOT_INVALID`.
+- `mode == "single"`:
+  - If `override == true`:
+    - **Validate `project`**: Must be a non-empty string. If empty or not a string, halt with error token `PROJECT_NOT_SET`.
+    - **Validate `path`**: Must be a non-empty string, and the directory must exist and be accessible (readable/writable). If empty, non-existent, or inaccessible, halt with error token `CONFIG_PATH_INVALID`.
+    - **Standardize `path`**: Remove trailing slash (`/` or `\`).
+    - Set `docs_root = <path>/<project>/tasks/`.
+    - Ensure `<path>/<project>/tasks/` directory exists (create it recursively if not exists).
+  - Otherwise (`override == false`):
+    - Use default `docs_root = <repo_root>/docs/tasks/`.
+- `mode == "multi"`: determine `target_project` per § 5.9.3 (if it cannot be decided, ask one question and emit `TARGET_PROJECT_AMBIGUOUS`; never guess). `target_project` is still needed for the branch name and for the manifest `project` key even where it does not change `docs_root`. Then:
+  - If `override == true` (the five steps below are identical to `mode == "single"`, word for word):
+    - **Validate `project`**: Must be a non-empty string. If empty or not a string, halt with error token `PROJECT_NOT_SET`.
+    - **Validate `path`**: Must be a non-empty string, and the directory must exist and be accessible (readable/writable). If empty, non-existent, or inaccessible, halt with error token `CONFIG_PATH_INVALID`.
+    - **Standardize `path`**: Remove trailing slash (`/` or `\`).
+    - Set `docs_root = <path>/<project>/tasks/`.
+    - Ensure `<path>/<project>/tasks/` directory exists (create it recursively if not exists).
+    - The external knowledge base is **not** split per subproject: the whole workspace shares this one directory, so REQ numbers there are one flat sequence in creation order.
+  - Otherwise (`override == false`), `target_project` resolved:
+    - Use `docs_root = <repo_root>/<target_project.root>/docs/tasks/`. Each subproject owns its own sequence and starts at `REQ-000001`.
+  - Otherwise (`override == false`), workspace-level request (documentation / tooling only, § 5.9.7):
+    - Use `docs_root = <repo_root>/docs/tasks/`.
 - Package directory: `docs_root/REQ-<NNNNNN>-<slug>/`.
+<!-- path-resolution:end -->
 
 ## Inputs
 - `manifest.yaml`, `tasks.md`
@@ -343,6 +383,7 @@ One short line after each routed step.
 - Manifest conflict / `PACKAGE_CONFLICT`
 - `ONBOARDING_REQUIRED`
 - `BRANCH_DIRTY`, `BRANCH_MISMATCH`, `BRANCH_BASE_UNKNOWN`, `BRANCH_PACKAGE_CONFLICT`, `BRANCH_PACKAGE_MISMATCH`, `BRANCH_PACKAGE_ELSEWHERE` or `BRANCH_SWITCH_BLOCKED` reported by branch-guard — waiting for the user
+- `TARGET_PROJECT_AMBIGUOUS` or `CROSS_PROJECT_SPLIT_REQUIRED` — stop, ask the user
 - `CLOSING_DEFERRED` — waiting for the user
 - User says stop
 

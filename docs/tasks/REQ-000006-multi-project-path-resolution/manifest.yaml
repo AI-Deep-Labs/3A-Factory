@@ -51,11 +51,11 @@ approval:
     approved_at: null
 
 execution:
-  current_task: TASK-005
-  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004"]
+  current_task: TASK-006
+  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005"]
   blocked_tasks: []
   attempts: {}
-  last_activity_at: "2026-12-29T07:30:00Z"
+  last_activity_at: "2026-12-29T08:30:00Z"
   last_activity_by: project-manager
 
 review:
@@ -71,7 +71,9 @@ review:
     - "Non-blocking WARNING on TASK-003 (documentation nit, not a code defect): tasks.md's own Verification text for TASK-003 says grep -c '<repo_root>/docs/tasks/' must return 1 per file; the real count is 2, confirmed independently in both the 15 skills and the contract itself. Traced to section 5.9.7's workspace-level-REQ default branch, a second legitimate occurrence of the string added late in spec design, after this verification line was written - a stale expectation that survived 4 spec-review rounds, not an implementation error. Backlog item for PM: correct tasks.md's TASK-003 Verification text from 1 to 2 whenever the package is next touched for documentation; does not block any gate."
     - "TASK-004 review PASSED, zero findings. Canonical block added to handoff, build-docs-sdd, build-docs-api-spec (the 3 skills with no block at all before); hash of each verified identical to the contract's block (same SHA-256 as TASK-003's 15 files). Block placement confirmed to sit before each skill's spec_config.json read / directory-selection table, not just present somewhere. Reviewer independently verified a line-ending claim by reading raw bytes directly (handoff is pure CRLF, the two doc-skills are pure LF) and confirmed the real drift-check mechanism (instruction-consistency.js norm(), CRLF->LF) is immune to it by design - not a defect. All hardcode fixes landed exactly as specified; the two explicitly-exempted lines (handoff's example link, build-docs-sdd's design.md-comparison sentence) correctly left untouched, re-verified by grep. qa-issues/caveman/release-manager confirmed genuinely untouched (git status --short empty) per DoD. validate-all ALL_PASSED; npm test 352/352 unchanged. Repo-wide total of skills carrying the canonical block now 18 (15 + 3), confirmed by count."
     - "TASK-005 review PASSED, zero findings. triage/SKILL.md canonical block hash-verified identical to contract. All 4 hardcode fixes verified line-by-line against tasks.md's table (not the developer's own, inconsistently-numbered report), including the rewritten Canonical folder line matching the required wording exactly. The two tests/workflow.test.js locking cases (docs/tasks/ match must survive; feature/REQ-<NNNNNN> must not appear) both verified to pass for the right reason, not by coincidence - reviewer enumerated all 5 surviving docs/tasks occurrences and confirmed the branch-prefix line genuinely has no feature/ prefix. IDS/next=max+1 lines and frontmatter confirmed byte-identical except list-position shift from the new multi-mode sentence. validate-all ALL_PASSED; npm test 352/352 unchanged; node --test tests/workflow.test.js 17/17."
-  reviewed_at: "2026-12-29T08:00:00Z"
+    - "TASK-006 review PASSED (high risk: new branching logic in project-manager/SKILL.md). Canonical block hash-verified. Target-project gate confirmed positioned correctly and gated unambiguously on mode=='multi' only. Hardest invariant verified rigorously: diffed the pre-edit file at commit 76962bd against the working tree directly (not relying on developer's claim) - every hunk falls into exactly the 5 named places, single-mode flow byte-identical elsewhere. Item 2b's wording explicitly and unambiguously distinguishes the new cross-subproject ask-to-choose behavior from PACKAGE_CONFLICT. Both new tokens present with matching intent/wording vs the contract (TASK-001). commands/project-manager.md confirmed untouched (correctly deferred to TASK-010). validate-all ALL_PASSED; workflow.test.js 17/17 (lines :36/:64/:83/:110/:129/:180 unchanged from task estimate); consistency.test.js 60/60; full npm test exit 0."
+    - "Non-blocking WARNING on TASK-006: developer's own implementation-evidence file misreports the diff stat for project-manager/SKILL.md as 57 insertions/15 deletions; the real git diff --numstat is 50/9 (even the combined 3-file working-tree total is only 56/14, so 57/15 for one file is arithmetically impossible). Independent hash/hunk-diff/test verification confirms the actual code change is correct and fully in scope - this is a documentation-accuracy slip in the evidence file only, not a code defect. Optional backlog item: correct the number in reviews/TASK-006-implementation.md; does not block any gate."
+  reviewed_at: "2026-12-29T09:00:00Z"
 
 qa:
   unit_test: pending
@@ -90,3 +92,4 @@ git:
     TASK-002: "ea42d1b"
     TASK-003: "13d120e"
     TASK-004: "6ce27c2"
+    TASK-005: "76962bd"
