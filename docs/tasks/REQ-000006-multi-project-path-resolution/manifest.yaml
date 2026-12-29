@@ -4,7 +4,7 @@ id: REQ-000006
 slug: multi-project-path-resolution
 title: "Refactor cơ chế path resolution hỗ trợ song song single-project và multi-project (monorepo)"
 risk: high
-status: awaiting_user_review
+status: done
 
 artifacts:
   raw: raw.md
@@ -42,9 +42,9 @@ approval:
     approved_by: user
     approved_at: "2026-12-29T03:00:00Z"
   user_review:
-    status: pending
-    approved_by: null
-    approved_at: null
+    status: approved
+    approved_by: user
+    approved_at: "2026-12-29T23:00:00Z"
   deploy:
     status: pending
     approved_by: null
