@@ -209,3 +209,45 @@ describe('workflow regression (static)', () => {
     );
   });
 });
+
+describe('multi-project path resolution (static, DES-TEST-003)', () => {
+  it('contract § 5.9 describes both modes and the four new failure tokens', () => {
+    const contract = fs.readFileSync(
+      path.join(ROOT, '.agents/contracts/spec-package.md'),
+      'utf8'
+    );
+    assert.match(contract, /## 5\.9 Path Resolution/);
+    assert.match(contract, /mode\s*==\s*"single"/);
+    assert.match(contract, /mode\s*==\s*"multi"/);
+    for (const token of [
+      'PROJECTS_NOT_SET',
+      'PROJECT_ROOT_INVALID',
+      'TARGET_PROJECT_AMBIGUOUS',
+      'CROSS_PROJECT_SPLIT_REQUIRED'
+    ]) {
+      assert.ok(contract.includes(`\`${token}\``), `contract missing ${token}`);
+    }
+  });
+
+  it('project-manager has the target_project step and the ask-to-choose rule', () => {
+    const pm = skill('project-manager');
+    assert.match(pm, /Determine `target_project`/);
+    assert.match(pm, /TARGET_PROJECT_AMBIGUOUS/);
+    assert.match(pm, /ask\s+\*\*one\*\*\s+question/i);
+  });
+
+  it('onboarding has the mode/projects[] step', () => {
+    const o = skill('onboarding');
+    assert.match(o, /Declare workspace topology \(`mode`\)/);
+    assert.match(o, /mode:\s*"multi"/);
+    assert.match(o, /projects\[\]/);
+  });
+
+  it('branch-guard states the cwd rule and the three-segment branch form clearly', () => {
+    const bg = skill('branch-guard');
+    assert.match(bg, /Never run a Git command at the workspace root/);
+    assert.match(bg, /working directory `<repo_root>\/<target_project\.root>`/);
+    assert.match(bg, /three segments/);
+    assert.match(bg, /<target_project\.name>\/<REQ-id>-<slug>/);
+  });
+});

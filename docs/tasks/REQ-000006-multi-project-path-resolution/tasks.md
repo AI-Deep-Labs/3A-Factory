@@ -816,7 +816,7 @@ Tài liệu `docs/` mô tả cả hai mode và trỏ về ADR-000002; package v�
 
 ### TASK-013 — Validator: kiểm tra chống trôi dạt + token mồ côi + `validatePackageLayout` theo `projects[]`
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: medium
@@ -876,7 +876,7 @@ Hai rule mới hoạt động, `validatePackageLayout` nhìn thấy `projects[]`
 
 ### TASK-014 — Ca kiểm thử mới cho `multi` (không sửa kỳ vọng ca cũ)
 
-- Status: draft
+- Status: review
 - Priority: must
 - Owner: `developer`
 - Risk: high

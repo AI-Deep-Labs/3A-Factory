@@ -1194,3 +1194,66 @@ describe('4.2.2 command sequences (fixture) give the wrong result', () => {
     assert.ok(staged.includes('mine.txt'), '4.2.2 fallback commits the user\'s unrelated file');
   });
 });
+
+// ---------------------------------------------------------------- multi-project path resolution (TASK-014, DES-FLOW-003)
+
+describe('multi-project id allocation (AC-003, AC-003b, FR-012)', () => {
+  it('a three-segment branch name (mode: "multi") is recognized as a REQ branch by the existing regex at allocateId\'s IDS parse (:360)', () => {
+    const repo = newRepo({ remote: false });
+    assert.equal(allocateId(repo), 'REQ-000001', 'empty repo, no branches: starts at REQ-000001');
+    must(repo.dir, ['branch', 'feat/web/REQ-000010-demo']);
+    assert.equal(
+      allocateId(repo),
+      'REQ-000011',
+      'the three-segment branch name must be read by the same /\\/REQ-(\\d{6})-[^/]+$/ regex that reads the two-segment form'
+    );
+  });
+
+  it('two separate repos, each with its own docs/tasks, both allocate REQ-000001 (AC-003, override: false)', () => {
+    const repoA = newRepo({ remote: false });
+    const repoB = newRepo({ remote: false });
+    assert.equal(allocateId(repoA, 'docs/tasks'), 'REQ-000001');
+    assert.equal(allocateId(repoB, 'docs/tasks'), 'REQ-000001');
+  });
+
+  it('two separate repos sharing the same tasksDir value get one flat REQ sequence (AC-003b, override: true)', () => {
+    const repoA = newRepo({ remote: false });
+    const repoB = newRepo({ remote: false });
+    const shared = fs.mkdtempSync(path.join(TMP_ROOT, '3a-bg-shared-'));
+    BASES.push(shared);
+    // repoA.dir and repoB.dir are both "<base>/work" under TMP_ROOT, so the same
+    // relative tasksDir value resolves to the same shared directory from either repo —
+    // this is the only thing that varies; allocateId(repo, tasksDir) itself is untouched.
+    const sharedTasksDir = path.relative(repoA.dir, shared);
+    assert.equal(
+      path.join(repoB.dir, sharedTasksDir),
+      shared,
+      'the same tasksDir value must resolve to the same shared directory from both repos'
+    );
+    assert.equal(allocateId(repoA, sharedTasksDir), 'REQ-000001');
+    fs.mkdirSync(path.join(shared, 'REQ-000001-demo'), { recursive: true });
+    assert.equal(
+      allocateId(repoB, sharedTasksDir),
+      'REQ-000002',
+      'one flat sequence across repos: the second allocation in the shared directory continues from the first'
+    );
+  });
+
+  it('the setup and commit git-command blocks still contain exactly the existing command names, nothing added', () => {
+    const { setup, commit } = readBlocks();
+    const SETUP_NAMES = [
+      'INSIDE', 'CURRENT', 'DIRTY', 'BORN', 'REMOTE', 'FETCH', 'FIND', 'DEFAULT',
+      'AHEAD', 'HASPKG', 'GUARD', 'HASH', 'SWITCH', 'TRACK', 'CREATE', 'CREATE_UNBORN', 'IDS'
+    ];
+    const COMMIT_NAMES = [
+      'CURRENT', 'BORN', 'INDEX', 'IGNORED', 'CHANGED', 'ADD', 'GITDIR',
+      'COMMIT', 'SHORT', 'UNSTAGE', 'UNSTAGE_UNBORN', 'CLOSED'
+    ];
+    assert.deepEqual(Object.keys(setup).sort(), [...SETUP_NAMES].sort());
+    assert.deepEqual(Object.keys(commit).sort(), [...COMMIT_NAMES].sort());
+    for (const [name, line] of [...Object.entries(setup), ...Object.entries(commit)]) {
+      assert.doesNotMatch(line, /\bpush\b|\bmerge\b|\breset\b|\bclean\b|\bcheckout\b|--force|--discard/, line);
+      if (name !== 'UNSTAGE_UNBORN') assert.doesNotMatch(line, /\s-f\b/, line);
+    }
+  });
+});
