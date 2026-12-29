@@ -398,7 +398,7 @@ Thay khối cũ bằng khối canonical và dọn **bốn** chỗ hardcode `docs
 
 ### TASK-006 — `project-manager`: khối + xác định `target_project` + tra cứu đa subproject
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: high
@@ -454,7 +454,7 @@ PM biết hỏi `target_project`, biết tra cứu đa subproject và hỏi ch�
 
 ### TASK-007 — `onboarding`: khối + bước `mode`/`projects[]` + viết lại 8 quy tắc "ONE repo"
 
-- Status: draft
+- Status: review
 - Priority: must
 - Owner: `developer`
 - Risk: high

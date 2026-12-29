@@ -51,11 +51,11 @@ approval:
     approved_at: null
 
 execution:
-  current_task: TASK-006
-  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005"]
+  current_task: TASK-007
+  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006"]
   blocked_tasks: []
   attempts: {}
-  last_activity_at: "2026-12-29T08:30:00Z"
+  last_activity_at: "2026-12-29T09:30:00Z"
   last_activity_by: project-manager
 
 review:
@@ -73,7 +73,9 @@ review:
     - "TASK-005 review PASSED, zero findings. triage/SKILL.md canonical block hash-verified identical to contract. All 4 hardcode fixes verified line-by-line against tasks.md's table (not the developer's own, inconsistently-numbered report), including the rewritten Canonical folder line matching the required wording exactly. The two tests/workflow.test.js locking cases (docs/tasks/ match must survive; feature/REQ-<NNNNNN> must not appear) both verified to pass for the right reason, not by coincidence - reviewer enumerated all 5 surviving docs/tasks occurrences and confirmed the branch-prefix line genuinely has no feature/ prefix. IDS/next=max+1 lines and frontmatter confirmed byte-identical except list-position shift from the new multi-mode sentence. validate-all ALL_PASSED; npm test 352/352 unchanged; node --test tests/workflow.test.js 17/17."
     - "TASK-006 review PASSED (high risk: new branching logic in project-manager/SKILL.md). Canonical block hash-verified. Target-project gate confirmed positioned correctly and gated unambiguously on mode=='multi' only. Hardest invariant verified rigorously: diffed the pre-edit file at commit 76962bd against the working tree directly (not relying on developer's claim) - every hunk falls into exactly the 5 named places, single-mode flow byte-identical elsewhere. Item 2b's wording explicitly and unambiguously distinguishes the new cross-subproject ask-to-choose behavior from PACKAGE_CONFLICT. Both new tokens present with matching intent/wording vs the contract (TASK-001). commands/project-manager.md confirmed untouched (correctly deferred to TASK-010). validate-all ALL_PASSED; workflow.test.js 17/17 (lines :36/:64/:83/:110/:129/:180 unchanged from task estimate); consistency.test.js 60/60; full npm test exit 0."
     - "Non-blocking WARNING on TASK-006: developer's own implementation-evidence file misreports the diff stat for project-manager/SKILL.md as 57 insertions/15 deletions; the real git diff --numstat is 50/9 (even the combined 3-file working-tree total is only 56/14, so 57/15 for one file is arithmetically impossible). Independent hash/hunk-diff/test verification confirms the actual code change is correct and fully in scope - this is a documentation-accuracy slip in the evidence file only, not a code defect. Optional backlog item: correct the number in reviews/TASK-006-implementation.md; does not block any gate."
-  reviewed_at: "2026-12-29T09:00:00Z"
+    - "TASK-007 review PASSED (one of the most complex tasks: new Phase B.5 with 6 steps, 8 conditional-rewrite statements, Phase D/E updates, onboarding's first canonical block). Block placement and content independently verified byte-identical to the contract by direct string diff (stronger than hashing). All 8 rewritten statements read and matched word-for-word against design.md DES-FLOW-006's table, each gated on mode=='multi', single-mode meaning unchanged for each; statement 5 confirmed to carry the required BR-006 safety sentence verbatim. Phase D item 13 grep gives exactly 2 lines as required (old single sentence verbatim + new substantive multi sentence, not a stub). Phase E confirmed to print mode and projects[]. C-03 (never creates docs/tasks/ itself) and no-pre-creation of docs/decisions or docs/misc confirmed still true in both branches. commands/onboarding.md confirmed untouched, correctly deferred to TASK-010 per design.md's own file list. validate-all ALL_PASSED; npm test 352/352 unchanged."
+    - "Resolved, non-blocking: PM raised a concern that the developer's reported canonical-block hash (d995de78...) differed from the established constant (281326868f...) and looked malformed. Reviewer investigated fully: both are valid 64-character hex SHA-256 values: the difference is purely a trailing-newline byte-boundary convention when extracting the block (the developer's extraction had no trailing newline after the end-marker, the established convention adds one) - not corrupted content. Direct string-diff of the two files' blocks (no hashing at all) confirms zero difference. No code defect; PM's own flag of the hex length was itself mistaken, corrected by the reviewer."
+  reviewed_at: "2026-12-29T10:00:00Z"
 
 qa:
   unit_test: pending
@@ -93,3 +95,4 @@ git:
     TASK-003: "13d120e"
     TASK-004: "6ce27c2"
     TASK-005: "76962bd"
+    TASK-006: "8997634"
