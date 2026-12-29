@@ -191,7 +191,7 @@ Create/update `docs/project_overview.md` for future agents.
     - Chỉ điểm rõ ràng nơi lưu trữ toàn bộ tài liệu chi tiết về tính năng (Spec Packages) của project này.
     - Nếu `.agents/configs/spec_config.json` có `override: true` và đường dẫn hợp lệ: chỉ định đường dẫn ngoài repo là `<path>/<project>/tasks/REQ-*` (theo hợp đồng § 5.9).
     - Nếu `override: false` (mặc định): chỉ định đường dẫn nội bộ repo là `docs/tasks/REQ-*`.
-    - Nếu `mode: "multi"`: mỗi subproject có một dãy REQ riêng, bắt đầu từ `REQ-000001` — chỉ định đường dẫn nội bộ subproject là `<project.root>/docs/tasks/REQ-*` (theo hợp đồng § 5.9).
+    - Nếu `mode: "multi"`: mỗi subproject có một dãy REQ riêng, bắt đầu từ `REQ-000001` — chỉ định đường dẫn nội bộ subproject là `<project.root>/docs/tasks/` (theo hợp đồng § 5.9).
 
 Larger repos: add communication, data, API, security when evidenced.
 

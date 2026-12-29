@@ -760,7 +760,7 @@ Mười hai template nói cùng một cách về `docs_root`; không template n�
 
 ### TASK-012 — Tài liệu `docs/` và package ví dụ
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: low
@@ -816,7 +816,7 @@ Tài liệu `docs/` mô tả cả hai mode và trỏ về ADR-000002; package v�
 
 ### TASK-013 — Validator: kiểm tra chống trôi dạt + token mồ côi + `validatePackageLayout` theo `projects[]`
 
-- Status: draft
+- Status: review
 - Priority: must
 - Owner: `developer`
 - Risk: medium
@@ -854,8 +854,8 @@ Biến "22 khối giống hệt nhau" và "4 token ở hai bảng" từ thói qu
 
 - `instruction-consistency.js`: thêm `checkPathResolution(files, details, notes)` (rule id `PATH_RESOLUTION`) và `checkFailureTokens(files, details)` (rule id `FAILURE_TOKEN`) theo đúng § DES-TEST-001; gọi cả hai trong `inspectInstructionConsistency()` cạnh năm hàm hiện có. Dùng lại `norm()` (`:80`) và `loadFiles()` (`:96`); **không** thêm cơ chế nạp tệp mới.
 - Danh sách `PATH_RESOLUTION_SKILLS` gồm **đúng 22** tên; so sánh từng khối với **bản trong contract**, không với nhau (K-6).
-- **Bước 4 — `PATH_HARDCODE_ALLOWLIST` (thêm theo `spec-review` B-3, grain sửa theo **B-4**)**: trong 22 tệp mang khối, mọi dòng **ngoài** cặp marker còn chứa `docs/tasks/REQ-` **sau khi đã xóa khỏi dòng đó mọi chuỗi con allowlist của chính tệp đó** là lỗi → `PATH_RESOLUTION: <rel>:<line>: hardcoded package path outside the canonical block`. Allowlist là **cặp (tệp, chuỗi con nguyên văn)** — **không** phải tên tệp, **không** phải số dòng — và có **đúng bốn** mục: `handoff` → `file:///docs/tasks/REQ-000001-example-feature/tasks.md`; `build-docs-sdd` → `` `design.md` trong `docs/tasks/REQ-…/` ``; `project-manager` → `'làm tiếp package docs/tasks/REQ-…'`; `onboarding` → `` đường dẫn nội bộ repo là `docs/tasks/REQ-*` ``. **Không có mục `triage`** — sau TASK-005 tệp đó không còn dòng nào chứa needle (W-11). Mục allowlist không khớp dòng nào → đẩy vào **`notes`**, **không** vào `details` (không làm đỏ build; `checkPathResolution` vì vậy nhận thêm tham số `notes`, đúng khuôn `checkRoles` `:211`). **Chỉ** bắt hình dạng `docs/tasks/REQ-`, **không** bắt mọi `docs/tasks/` — xem § DES-MIG-003 mục "Có nên mở rộng…" để biết lý do và để xác nhận bước này **không** chạm `index.js:247-248` / `:206` (các tệp đó không phải `SKILL.md`) lẫn `tests/workflow.test.js:76`.
-- **Kiểm trước khi giao (bắt buộc)**: chạy `for f in .agents/skills/*/SKILL.md; do grep -n "docs/tasks/REQ-" "$f"; done` trên repo thật sau TASK-003…008 — kết quả phải là **đúng bốn dòng**, chính là bốn mục allowlist. Thừa một dòng nghĩa là một task phía trước còn sót; thiếu một dòng nghĩa là một mục allowlist đã mồ côi (xem kênh `notes`).
+- **Bước 4 — `PATH_HARDCODE_ALLOWLIST` (thêm theo `spec-review` B-3, grain sửa theo **B-4**)**: trong 22 tệp mang khối, mọi dòng **ngoài** cặp marker còn chứa `docs/tasks/REQ-` **sau khi đã xóa khỏi dòng đó mọi chuỗi con allowlist của chính tệp đó** là lỗi → `PATH_RESOLUTION: <rel>:<line>: hardcoded package path outside the canonical block`. Allowlist là **cặp (tệp, chuỗi con nguyên văn)** — **không** phải tên tệp, **không** phải số dòng — và có **đúng năm** mục: `handoff` → `file:///docs/tasks/REQ-000001-example-feature/tasks.md`; `build-docs-sdd` → `` `design.md` trong `docs/tasks/REQ-…/` ``; `project-manager` → `'làm tiếp package docs/tasks/REQ-…'`; `onboarding` → `` đường dẫn nội bộ repo là `docs/tasks/REQ-*` ``; `branch-guard` → `` `docs_root = <repo_root>/web/docs/tasks/REQ-…` gives `<PKG> = docs/tasks/REQ-…`, not `web/docs/tasks/REQ-…`. ``. **Không có mục `triage`** — sau TASK-005 tệp đó không còn dòng nào chứa needle (W-11). Mục allowlist không khớp dòng nào → đẩy vào **`notes`**, **không** vào `details` (không làm đỏ build; `checkPathResolution` vì vậy nhận thêm tham số `notes`, đúng khuôn `checkRoles` `:211`). **Chỉ** bắt hình dạng `docs/tasks/REQ-`, **không** bắt mọi `docs/tasks/` — xem § DES-MIG-003 mục "Có nên mở rộng…" để biết lý do và để xác nhận bước này **không** chạm `index.js:247-248` / `:206` (các tệp đó không phải `SKILL.md`) lẫn `tests/workflow.test.js:76`.
+- **Kiểm trước khi giao (bắt buộc)**: chạy `for f in .agents/skills/*/SKILL.md; do grep -n "docs/tasks/REQ-" "$f"; done` trên repo thật sau TASK-003…008 — kết quả phải là **đúng năm dòng**, chính là năm mục allowlist. Thừa một dòng nghĩa là một task phía trước còn sót; thiếu một dòng nghĩa là một mục allowlist đã mồ côi (xem kênh `notes`).
 - **Bước 0 — `REQUIRED_NEEDLES` (thêm theo `spec-review` B-1, thuộc tính K-7)**: trước khi so sánh 22 bản sao, khẳng định **chính khối trong contract** còn chứa đủ các chuỗi `Remove trailing slash`, `create it recursively if not exists`, `PROJECT_NOT_SET`, `CONFIG_PATH_INVALID`, `<path>/<project>/tasks/`, `<repo_root>/docs/tasks/`, `PROJECTS_NOT_SET`, `PROJECT_ROOT_INVALID`, `TARGET_PROJECT_AMBIGUOUS`; thiếu bất kỳ chuỗi nào → `PATH_RESOLUTION: contract: canonical block lost the required rule "<needle>"`. Đây là lưới duy nhất bắt được trường hợp bản gốc mất dòng và kéo cả 22 bản sao theo một cách "nhất quán". Chỉ kiểm **sự hiện diện**, không khóa toàn văn.
 - `index.js`: mở rộng `validatePackageLayout` theo § DES-TEST-002. **Giữ nguyên chữ ký và ngữ nghĩa tham số `specsRoot`** (gọi với đường dẫn tường minh thì chỉ quét đúng đường dẫn đó) — `validate-all.js:17` và test gọi theo cách đó. Bản đồ chống trùng REQ id phải **per-root**: hai subproject cùng `REQ-000001` là hợp lệ (E-04).
 - Mặc định ở mọi trường hợp không phải `mode == "multi"` hợp lệ: **y như cũ**.

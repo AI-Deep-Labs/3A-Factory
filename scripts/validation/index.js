@@ -7,7 +7,32 @@ const { validateSchemaJson, validateManifestFile, validateAllManifests } = requi
 const { validateInstructionConsistency } = require('./instruction-consistency');
 const { validateDocumentation } = require('./documentation');
 
-function validatePackageLayout(specsRoot = path.join(ROOT, 'docs/tasks')) {
+const SPEC_CONFIG_REL = '.agents/configs/spec_config.json';
+
+// Compatibility defaults (contract § 5.9.3): missing file, parse error, or a
+// missing key all fall back to override=false / mode=single / projects=[].
+function loadSpecConfig() {
+  const p = path.join(ROOT, SPEC_CONFIG_REL);
+  if (!fs.existsSync(p)) return { override: false, mode: 'single', projects: [] };
+  try {
+    const cfg = JSON.parse(fs.readFileSync(p, 'utf8'));
+    return {
+      override: cfg.override === true,
+      mode: cfg.mode === 'multi' ? 'multi' : 'single',
+      projects: Array.isArray(cfg.projects) ? cfg.projects : []
+    };
+  } catch {
+    return { override: false, mode: 'single', projects: [] };
+  }
+}
+
+function validProjectEntries(projects) {
+  return projects.filter((p) => p && typeof p.root === 'string' && p.root.trim() !== '');
+}
+
+// One docs_root worth of packages. Its `byId` map is local, so every caller of
+// validatePackageLayout gets a fresh per-root duplicate-REQ-id check (DES-TEST-002, E-04).
+function scanPackagesRoot(specsRoot) {
   const details = [];
   if (!fs.existsSync(specsRoot)) {
     return result(true, 'PACKAGE_LAYOUT_VALID', ['no docs/tasks packages (OK)']);
@@ -34,6 +59,32 @@ function validatePackageLayout(specsRoot = path.join(ROOT, 'docs/tasks')) {
         details.push(`${name}: unexpected legacy folder`);
       }
     }
+  }
+  return details.length
+    ? result(false, 'PACKAGE_LAYOUT_INVALID', details)
+    : result(true, 'PACKAGE_LAYOUT_VALID', []);
+}
+
+// specsRoot keeps its existing signature and semantics: an explicit path scans
+// only that path (validate-all.js:17 and existing tests rely on this). Only the
+// no-argument, default-root call also looks at projects[] when mode == "multi"
+// and override == false (DES-TEST-002); every other case is unchanged.
+function validatePackageLayout(specsRoot) {
+  if (specsRoot !== undefined) {
+    return scanPackagesRoot(specsRoot);
+  }
+  const roots = [{ label: 'docs/tasks', dir: path.join(ROOT, 'docs/tasks') }];
+  const config = loadSpecConfig();
+  if (config.mode === 'multi' && !config.override) {
+    for (const p of validProjectEntries(config.projects)) {
+      roots.push({ label: `${p.root}/docs/tasks`, dir: path.join(ROOT, p.root, 'docs/tasks') });
+    }
+  }
+  const details = [];
+  for (const { label, dir } of roots) {
+    const r = scanPackagesRoot(dir);
+    if (r.token === 'PACKAGE_CONFLICT') return r;
+    if (!r.ok) details.push(...r.details.map((d) => `${label}: ${d}`));
   }
   return details.length
     ? result(false, 'PACKAGE_LAYOUT_INVALID', details)
