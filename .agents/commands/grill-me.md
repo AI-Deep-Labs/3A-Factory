@@ -18,7 +18,7 @@ Do not write requirements, design, or acceptance as authoritative truth.
 
 ## Package resolution contract
 1. Valid package path from user/context → use it.
-2. Else REQ id → find exactly one `docs/tasks/REQ-<NNNNNN>-*/`.
+2. Else REQ id → find exactly one `docs_root/REQ-<NNNNNN>-*/` (contract § 5.9).
 3. One match → use. Multiple → `PACKAGE_CONFLICT`.
 4. None found → this skill does **not** invent a new REQ; stop with `PACKAGE_NOT_FOUND` and ask for `/triage` first (or create minimal package only if triage already implied the same id).
 5. Never write new artifacts to legacy `docs/requirements|designs|qa|reviews`.

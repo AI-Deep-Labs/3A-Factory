@@ -16,7 +16,7 @@ None. Utility skill for session consolidation.
         - With active/specified REQ: `<path>/<project>/tasks/<REQ-slug>/misc/compact/`
         - Without REQ: `<path>/<project>/misc/compact/`
     - If `override` is `false` (or config not found):
-        - With active/specified REQ: `docs/tasks/<REQ-slug>/misc/compact/`
+        - With active/specified REQ: `docs_root/<REQ-slug>/misc/compact/`
         - Without REQ: `docs/misc/compact/`
     - Create the target directory only when writing the handoff file (do not leave empty scaffold dirs).
 3. Determine the filename:
@@ -31,7 +31,7 @@ Write the handoff file to the determined path with:
 1. **Objective**
 2. **Current State**
 3. **Session Progress**
-4. **Key Reference Artifacts** (prefer `docs/tasks/REQ-…/` paths)
+4. **Key Reference Artifacts** (prefer `docs_root/REQ-…/` paths)
 5. **Next Actions**
 6. **Suggested Skills** (e.g. `onboarding`, `project-manager`, `grill-me`, `analyze`, `spec`, `develop`, `review`, `qa`, `converge`, `deploy`)
 

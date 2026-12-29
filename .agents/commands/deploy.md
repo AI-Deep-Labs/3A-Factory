@@ -35,13 +35,13 @@ approval:
 ```
 
 ## Process
-1. Resolve Spec Package under `docs/tasks/`.
+1. Resolve Spec Package under `docs_root` (see contract § 5.9; default `docs/tasks/`).
 2. Confirm env + gates (except deploy approval — prompt if missing).
 3. If `approval.deploy.status != approved`, ask deploy confirmation question; parse natural language or token; on reject → stop.
 4. List deploy order from design/tasks/analysis.
 5. Prepare rollback per step.
 6. Execute via project conventions.
-7. Write `docs/tasks/<PACKAGE>/release/release-notes.md`.
+7. Write `docs_root/<PACKAGE>/release/release-notes.md`.
 8. Follow "After deploy: package files".
 
 ## After deploy: package files
@@ -70,4 +70,4 @@ Print result token, the package files written, and the commit question. Never au
 - Project deploy notes
 
 ## Output contract
-Release notes under `docs/tasks/<PACKAGE>/release/release-notes.md` + deploy result summary.
+Release notes under `docs_root/<PACKAGE>/release/release-notes.md` + deploy result summary.

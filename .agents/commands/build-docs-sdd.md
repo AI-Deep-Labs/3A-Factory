@@ -211,7 +211,7 @@ Nơi lưu, theo `.agents/configs/spec_config.json`:
 |---|---|
 | Không gắn REQ nào, `override: false` | `docs/` |
 | Không gắn REQ nào, `override: true` | `<path>/<project>/` |
-| Gắn với một REQ đang mở, `override: false` | `docs/tasks/<REQ-slug>/` |
+| Gắn với một REQ đang mở, `override: false` | `docs_root/<REQ-slug>/` (xem contract § 5.9) |
 | Gắn với một REQ đang mở, `override: true` | `<path>/<project>/tasks/<REQ-slug>/` |
 
 Chỉ tạo thư mục đích đúng lúc ghi file, không để lại thư mục rỗng.

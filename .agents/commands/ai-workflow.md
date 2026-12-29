@@ -10,7 +10,7 @@ Read `AGENTS.md` before making changes.
 
 **Spec is a Feature-local Spec Package, not a single document.**
 
-Canonical path: `docs/tasks/REQ-<NNNNNN>-<slug>/`
+Canonical path: `docs_root/REQ-<NNNNNN>-<slug>/` — default `docs/tasks/REQ-<NNNNNN>-<slug>/`; see contract § 5.9 for `spec_config.json` override and multi-project `mode`.
 
 Canonical workflow:
 
@@ -33,7 +33,7 @@ manifest.yaml   = Package State Truth
 
 ## Greenfield
 
-- Feature artifacts only under `docs/tasks/`.
+- Feature artifacts only under `docs_root` (default `docs/tasks/`; contract § 5.9).
 - Project-wide ADR: `docs/decisions/` (create when writing).
 - No legacy lifecycle folders for new work.
 - No migration tooling.
