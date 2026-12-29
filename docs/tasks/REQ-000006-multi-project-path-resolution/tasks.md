@@ -277,7 +277,7 @@ Thay khối path-resolution hiện có (7 dị bản) bằng **một** khối ca
 
 ### TASK-004 — Khối canonical cho ba skill tiện ích chưa có khối
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: medium
@@ -340,7 +340,7 @@ Ba skill mang khối canonical; `qa-issues`, `caveman`, `release-manager` **khô
 
 ### TASK-005 — `triage`: khối canonical + dọn hardcode tự mâu thuẫn
 
-- Status: draft
+- Status: review
 - Priority: must
 - Owner: `developer`
 - Risk: medium

@@ -51,11 +51,11 @@ approval:
     approved_at: null
 
 execution:
-  current_task: TASK-004
-  completed_tasks: ["TASK-001", "TASK-002", "TASK-003"]
+  current_task: TASK-005
+  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004"]
   blocked_tasks: []
   attempts: {}
-  last_activity_at: "2026-12-29T06:30:00Z"
+  last_activity_at: "2026-12-29T07:30:00Z"
   last_activity_by: project-manager
 
 review:
@@ -70,7 +70,8 @@ review:
     - "TASK-003 review PASSED. Scope exactly 15 SKILL.md files. Canonical block byte-identical across all 15 and to the live contract section 5.9.3, verified independently by SHA-256 hash of the block extracted from each file plus the contract (all 16 hashes identical: 281326868f240e72afee230f6215ba485a31c045e7f6ca19374eaca07829adae). Both special-variant files (deploy, specification-synthesizer) had their old block fully replaced; deploy's cross-references to the block stay valid. All 12 hardcoded docs/tasks/ lines rewritten to docs_root exactly as specified; the other 7 in-scope files verified unchanged outside their block (diffed programmatically after normalizing CRLF/LF). Frontmatter untouched in all 15. validate-all ALL_PASSED; npm test 352/352 unchanged from TASK-002 (no test added/modified, as expected)."
     - "Non-blocking WARNING on TASK-003 (documentation nit, not a code defect): tasks.md's own Verification text for TASK-003 says grep -c '<repo_root>/docs/tasks/' must return 1 per file; the real count is 2, confirmed independently in both the 15 skills and the contract itself. Traced to section 5.9.7's workspace-level-REQ default branch, a second legitimate occurrence of the string added late in spec design, after this verification line was written - a stale expectation that survived 4 spec-review rounds, not an implementation error. Backlog item for PM: correct tasks.md's TASK-003 Verification text from 1 to 2 whenever the package is next touched for documentation; does not block any gate."
     - "TASK-004 review PASSED, zero findings. Canonical block added to handoff, build-docs-sdd, build-docs-api-spec (the 3 skills with no block at all before); hash of each verified identical to the contract's block (same SHA-256 as TASK-003's 15 files). Block placement confirmed to sit before each skill's spec_config.json read / directory-selection table, not just present somewhere. Reviewer independently verified a line-ending claim by reading raw bytes directly (handoff is pure CRLF, the two doc-skills are pure LF) and confirmed the real drift-check mechanism (instruction-consistency.js norm(), CRLF->LF) is immune to it by design - not a defect. All hardcode fixes landed exactly as specified; the two explicitly-exempted lines (handoff's example link, build-docs-sdd's design.md-comparison sentence) correctly left untouched, re-verified by grep. qa-issues/caveman/release-manager confirmed genuinely untouched (git status --short empty) per DoD. validate-all ALL_PASSED; npm test 352/352 unchanged. Repo-wide total of skills carrying the canonical block now 18 (15 + 3), confirmed by count."
-  reviewed_at: "2026-12-29T07:00:00Z"
+    - "TASK-005 review PASSED, zero findings. triage/SKILL.md canonical block hash-verified identical to contract. All 4 hardcode fixes verified line-by-line against tasks.md's table (not the developer's own, inconsistently-numbered report), including the rewritten Canonical folder line matching the required wording exactly. The two tests/workflow.test.js locking cases (docs/tasks/ match must survive; feature/REQ-<NNNNNN> must not appear) both verified to pass for the right reason, not by coincidence - reviewer enumerated all 5 surviving docs/tasks occurrences and confirmed the branch-prefix line genuinely has no feature/ prefix. IDS/next=max+1 lines and frontmatter confirmed byte-identical except list-position shift from the new multi-mode sentence. validate-all ALL_PASSED; npm test 352/352 unchanged; node --test tests/workflow.test.js 17/17."
+  reviewed_at: "2026-12-29T08:00:00Z"
 
 qa:
   unit_test: pending
@@ -88,3 +89,4 @@ git:
     TASK-001: "55b2fb6"
     TASK-002: "ea42d1b"
     TASK-003: "13d120e"
+    TASK-004: "6ce27c2"
