@@ -189,7 +189,7 @@ Cài mới sinh template 5 khóa; manifest có hoặc không có `project` đề
 
 ### TASK-003 — Khối canonical cho 15 skill vòng đời đang mang khối cũ
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: high
@@ -277,7 +277,7 @@ Thay khối path-resolution hiện có (7 dị bản) bằng **một** khối ca
 
 ### TASK-004 — Khối canonical cho ba skill tiện ích chưa có khối
 
-- Status: draft
+- Status: review
 - Priority: must
 - Owner: `developer`
 - Risk: medium
