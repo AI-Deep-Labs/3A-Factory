@@ -4,7 +4,7 @@ id: REQ-000006
 slug: multi-project-path-resolution
 title: "Refactor cơ chế path resolution hỗ trợ song song single-project và multi-project (monorepo)"
 risk: high
-status: reviewing
+status: converging
 
 artifacts:
   raw: raw.md
@@ -51,11 +51,11 @@ approval:
     approved_at: null
 
 execution:
-  current_task: TASK-015
-  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007", "TASK-008", "TASK-009", "TASK-010", "TASK-011", "TASK-012", "TASK-013", "TASK-014"]
+  current_task: null
+  completed_tasks: ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007", "TASK-008", "TASK-009", "TASK-010", "TASK-011", "TASK-012", "TASK-013", "TASK-014", "TASK-015"]
   blocked_tasks: []
   attempts: {}
-  last_activity_at: "2026-12-29T18:30:00Z"
+  last_activity_at: "2026-12-29T19:30:00Z"
   last_activity_by: project-manager
 
 review:
@@ -89,17 +89,19 @@ review:
     - "TASK-014 (high risk: test-suite changes, add-only absolute rule) review PASSED (0 BLOCKER, 0 MAJOR, 1 MINOR, 3 WARNING). Reviewer independently re-verified zero existing assertion changed (git diff -U0 against f830340 = 191 insertions, 0 deletions, across all 3 test files) and zero existing test's pass/fail outcome changed (ran full suite + each file individually, matched developer's exact per-suite breakdown 3/9/34/21/48/6/72/68/52/55 = 368/368). The AC-003b path.relative() technique for simulating 'same tasksDir value' judged legitimate, not a loophole (allocateId itself confirmed untouched; the shared path is one literal string passed unchanged to both calls, self-asserted via path.join equality check). UT-011's double-occurrence-removal requirement independently confirmed necessary (each needle appears exactly twice in the contract's block). validate-all ALL_PASSED. MINOR (evidence file wrongly claimed UT-004 was covered by existing describe blocks; independently grepped, zero coverage found anywhere) fixed via a developer-delegated evidence-file-only correction, re-confirmed by PM's own instruction, no test/tasks.md file touched."
     - "PM DECISION (traceability gap, not a TASK-014 defect): reviewer found 3 Spec Package traceability gaps between acceptance.md and tasks.md's own task-scoping, all pre-existing and outside TASK-014's actual Implementation Notes (so not something TASK-014 failed to deliver): UT-004 (validatePackageLayout) has zero test coverage anywhere, assigned to neither TASK-013 nor TASK-014 despite both listing it in Acceptance References; UT-002's third sub-case (duplicate block in one file) has zero coverage, not assigned to TASK-014; UT-012 implements only 1 of acceptance.md's 5 specified assertions (missing triage-insert, handoff-different-line-insert, handoff:25-tamper, clean-tree-empty-notes, and the orphaned-allowlist notes case) because tasks.md's own Implementation Notes narrowed scope to just 1 - developer followed tasks.md faithfully. PM carries these forward as open items to decide before converge/APPROVED_USER_REVIEW (either accept as known gaps in the final report, or open a small follow-up task) - not blocking TASK-014, TASK-015, or qa."
     - "TASK-015 (FINAL task of REQ-000006 - release 4.4.0) review PASSED (0 BLOCKER, 0 MAJOR, 0 MINOR, 1 WARNING). Reviewer independently re-verified: version sync across all 5 documentation.js:98-148 checkpoints (package.json, package-lock.json top-level + packages[''], README badge + release-notes link, CHANGELOG first entry) plus the developer's extra claim about release-notes' own first-line/**Version:** field requirement (confirmed accurate by reading checkVersion directly); all 8 checkReleaseNotes needles re-grepped independently, all pass; release content re-verified against PRIMARY sources not developer's quotes (5 FR-014 limitations word-for-word identical to requirements.md 324-328; branch-prefix deviation correctly framed as intentional per A-01; two override numbering rules cross-checked against ADR-000002 D-3.U text directly; 'external path unchanged' sentence confirmed consistent with TASK-009's already-committed README.md:155; E-16 note correctly represents the git-topology (not policy) reason from requirements.md). README diff confirmed exactly 2 hunks (badge + link line), zero overlap with TASK-009's already-committed multi-mode section. BREAKING-CHANGES.md zero diff (A-20 honored); dist/ confirmed gitignored and unstaged. npm run ci re-run independently end to end, exit 0, 368/368 tests (summed per-file, not trusted as a round number), validate-all ALL_PASSED including documentation suite. Overall Definition of Done fully met."
-    - "WARNING (non-blocking for TASK-015, but a real pre-REQ-closure gap PM must resolve before converge): reviewer discovered docs/decisions/ADR-000002-multi-project-topology-and-scope-invariant.md has NEVER been committed anywhere in this REQ's git history (git log --all -- docs/decisions/ is empty), despite being cited as an Accepted decision throughout design.md, requirements.md, and now release-notes/4.4.0.md across nearly every task (TASK-006 through TASK-015). It has sat untracked (?? docs/decisions/) since before this session began - an oversight from the architect/spec phase that predates task execution, not something any single task TASK-001-015 was ever scoped to commit. PM decision: have release-manager commit this file in a small standalone commit (docs: add ADR-000002, not tied to a numbered task, since it is pre-existing-and-approved content, not new work needing a fresh review cycle) before running qa/converge, so the cited decision record is actually in git history when REQ-000006 closes."
-  reviewed_at: "2026-12-29T19:00:00Z"
+    - "WARNING (non-blocking for TASK-015, but a real pre-REQ-closure gap PM must resolve before converge): reviewer discovered docs/decisions/ADR-000002-multi-project-topology-and-scope-invariant.md has NEVER been committed anywhere in this REQ's git history (git log --all -- docs/decisions/ is empty), despite being cited as an Accepted decision throughout design.md, requirements.md, and now release-notes/4.4.0.md across nearly every task (TASK-006 through TASK-015). It has sat untracked (?? docs/decisions/) since before this session began - an oversight from the architect/spec phase that predates task execution, not something any single task TASK-001-015 was ever scoped to commit. PM decision: have release-manager commit this file in a small standalone commit (docs: add ADR-000002, not tied to a numbered task, since it is pre-existing-and-approved content, not new work needing a fresh review cycle) before running qa/converge, so the cited decision record is actually in git history when REQ-000006 closes. RESOLVED: committed as a155431, confirmed present in git history by QA."
+    - "QA attempt 1/3 PASSED. Real execution, not just reading: npm test 368/368 (vs a disposable git-worktree baseline at pre-REQ commit 9d08d80 confirming 346/346 before, +219/-0 insertions across the 4 test files, matching AC-006's own proof obligation with real diff numbers); validate-all ALL_PASSED; npm run ci exit 0 (dist/ regenerated and confirmed untracked); version sync (AC-017) re-verified directly. Built a real throwaway multi-mode fixture outside the repo (two independent git repos + workspace-level spec_config.json) and ran the actual validatePackageLayout()/allocateId() functions against it: confirmed per-root PACKAGE_CONFLICT isolation (two subprojects both legitimately holding REQ-000001 under override:false, with a sanity control proving a genuine intra-root duplicate still correctly fails), and confirmed both numbering rules (override:false -> independent REQ-000001 each; override:true with a shared tasksDir -> flat REQ-000001/REQ-000002 sequence). Fixture fully cleaned up after. The 2 previously carried-forward open items (AC-014 suffix mismatch; UT-002/UT-004/UT-012 coverage gaps) re-confirmed accurate and correctly NOT treated as new QA_IMPLEMENTATION_BUG/QA_SPEC_DEFECT findings - still just carried-forward, non-blocking backlog."
+    - "QA found one NEW non-blocking textual-drift finding (not routed as QA_SPEC_DEFECT, same severity class as prior prose nits this REQ already accepted): acceptance.md's own AC-018 text still says exactly 'bon' (four) hardcode-allowlist lines and lists only the original 4 skills, omitting branch-guard (added as the allowlist's 5th entry by TASK-013) entirely; two of its cited line numbers are also stale from later insertions (handoff:25 -> now :58, onboarding:150 -> now :193). The real code (5-entry allowlist) and validator are correct; only acceptance.md's prose is stale. Recommend a one-line prose fix to acceptance.md AC-018 before/at final close, not requiring a develop/review cycle - carried forward as a backlog item for the final report, alongside TASK-003's stale grep-count nit and TASK-006's evidence-numstat nit."
+  reviewed_at: "2026-12-29T21:00:00Z"
 
 qa:
-  unit_test: pending
-  system_test: pending
-  uat: pending
+  unit_test: passed
+  system_test: passed
+  uat: passed
   converge: pending
-  attempts: 0
+  attempts: 1
   blockers: []
-  last_run_at: null
+  last_run_at: "2026-12-29T21:00:00Z"
 
 git:
   working_branch: refactor/REQ-000006-multi-project-path-resolution
@@ -119,3 +121,4 @@ git:
     TASK-012: "7fb190e"
     TASK-013: "f830340"
     TASK-014: "5365ae6"
+    TASK-015: "ad938df"

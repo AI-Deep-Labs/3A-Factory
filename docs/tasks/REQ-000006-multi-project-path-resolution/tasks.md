@@ -945,7 +945,7 @@ Hai nghĩa vụ chứng minh có ca tự động; kịch bản nghiệm thu 3 ki
 
 ### TASK-015 — Phát hành `4.4.0`
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: medium
