@@ -1,6 +1,6 @@
 # Command Reference
 
-Chỉ document slash commands có trong `.agents/commands/`. Version **4.3.0**. Không có `/plan`.
+Chỉ document slash commands có trong `.agents/commands/`. Version **4.4.1**. Không có `/plan`.
 
 **docs_root:** Mặc định `docs/tasks/`; ở `mode: "multi"`, `docs_root` có thể trỏ `<repo_root>/<target_project.root>/docs/tasks/` cho REQ thuộc subproject, hoặc giữ `docs/tasks/` cấp workspace cho REQ tài liệu/tooling (contract § 5.9, `ADR-000002`).
 
@@ -310,6 +310,7 @@ Chỉ document slash commands có trong `.agents/commands/`. Version **4.3.0**. 
 | `/qa-issues` | Ghi QA issues vào `docs/misc/` khi user reject review |
 | `/build-docs-sdd` | Khảo sát codebase → Solution Design Document (nội bộ); hoặc chuẩn hóa sơ đồ Mermaid trong tài liệu có sẵn |
 | `/build-docs-api-spec` | Biên soạn / rà soát Tài liệu Đặc tả Tích hợp (API Specification) gửi đối tác |
+| `/build-incident-report` | Biên soạn báo cáo sự cố (incident report / postmortem) cho lãnh đạo & BOD từ hồ sơ RCA/log/ghi chú |
 
 ---
 
@@ -344,3 +345,20 @@ Chỉ document slash commands có trong `.agents/commands/`. Version **4.3.0**. 
 | Failure states | Không có mốc commit để đối chiếu; quét bảo mật còn kết quả chưa rà tay → không trả tài liệu |
 | Stop condition | Tài liệu đã lưu, sơ đồ hợp lệ, quét bảo mật sạch, đã báo các điểm lệch loại **Sai** / **Tác động Cao** |
 | Example | `/build-docs-api-spec rà soát lại tài liệu đặc tả theo code mới nhất` |
+
+---
+
+## `/build-incident-report`
+
+| Field | Content |
+|---|---|
+| Purpose | Biên soạn báo cáo sự cố (incident report / postmortem) cho lãnh đạo & BOD từ hồ sơ thô (RCA, log, ghi chú điều tra, chat), theo khung 12 mục: BLUF, tác động kinh doanh, quyết định cần lãnh đạo, timeline, nguyên nhân gốc, hành động khắc phục, truyền thông & tuân thủ pháp lý |
+| When to use | Có một sự cố đã xảy ra cần tổng hợp báo cáo gửi lãnh đạo/BOD, bất kể loại sự cố (hệ thống, bảo mật, dữ liệu cá nhân, thanh toán, nhà cung cấp, quy trình) |
+| Inputs | File RCA/ghi chú/log/chat, hoặc mô tả ngắn sự cố |
+| Outputs | `<mã-INC-hoặc-chủ-đề>-incident-report.md` (Markdown, song ngữ Việt/Anh theo người đọc) |
+| Artifacts changed | Chỉ file báo cáo; **không** đụng `manifest.yaml`, **không** đụng code |
+| Manifest transitions | Không có — nằm ngoài pipeline |
+| Approval required | No (việc gửi báo cáo cho ai, lúc nào do user quyết định; agent không gửi đi đâu) |
+| Failure states | T0 chưa rõ → tính hạn pháp lý tạm, ghi rõ "tạm tính"; chưa có RCA → mục nguyên nhân để `{G}`/`[Cần bổ sung]`, không tự điều tra |
+| Stop condition | Báo cáo đã lưu, cổng chất lượng đã qua, đã báo loại báo cáo/SEV/mô-đun/khu vực pháp lý đã chọn và thông tin còn thiếu |
+| Example | `/build-incident-report viết báo cáo sự cố từ file rca-2026-12-29.md gửi BOD` |

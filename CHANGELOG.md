@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.4.1] - 2026-12-29
+
+Bổ sung skill biên soạn tài liệu kỹ thuật thứ ba dùng chung cho mọi agent (`build-incident-report`): báo cáo sự cố (incident report / postmortem) gửi lãnh đạo và BOD theo cấu trúc 12 mục, tiếng Việt hoặc tiếng Anh, nhiều loại sự cố và khu vực pháp lý. Bản vá, tương thích ngược hoàn toàn: không đổi contract, schema, state machine hay approval gate. Chi tiết, cách nâng cấp và cảnh báo rollback: `release-notes/4.4.1.md`.
+
+### Added
+- **`build-incident-report`** (`.agents/skills/build-incident-report/SKILL.md` + `.agents/commands/build-incident-report.md`): biên soạn báo cáo sự cố từ hồ sơ thô (RCA, log, ghi chú điều tra, chat) theo khung 12 mục (BLUF, tác động kinh doanh, quyết định cần lãnh đạo, timeline, nguyên nhân gốc, hành động khắc phục, truyền thông & tuân thủ pháp lý); mô-đun tuỳ chọn theo loại sự cố (bảo mật, dữ liệu cá nhân, tài chính, nhà cung cấp); khu vực pháp lý Việt Nam / EU / Mỹ / chung; song ngữ Việt/Anh; không gắn Spec Package, không sửa code, không commit/push/merge.
+- **Release notes**: `release-notes/4.4.1.md`.
+
+### Changed
+- `scripts/build.js`: `DOC_SKILLS` nay gồm ba skill (`build-docs-sdd`, `build-docs-api-spec`, `build-incident-report`).
+- `.agents/skills/project-manager/SKILL.md`: `build-incident-report` thêm vào danh sách "Skills PM does not route" và dòng Intent gate `documentation`.
+- `AGENTS.md`: mục **Documentation skills (outside the pipeline)** nay có ba skill; số đếm skill/command cập nhật 26/12/11.
+- `README.md`, `CLAUDE.md`, `GEMINI.md`: danh sách lệnh, bảng "Tài liệu & báo cáo (nằm ngoài pipeline)", số đếm skill/command, version badge và link release notes đồng bộ `4.4.1`.
+
+### Known limitations
+- `build-incident-report` không kèm script dựng file HTML/Word — chỉ xuất Markdown theo khung 12 mục; muốn HTML/Word thì dùng khả năng viết tài liệu khác của agent với đúng nội dung đã viết.
+- Nội dung nghĩa vụ pháp lý theo khu vực là tổng hợp để định hướng, luôn cần pháp chế xác nhận theo văn bản gốc trước khi phát hành chính thức.
+
 ## [4.4.0] - 2026-12-29
 
 Workspace nhiều dự án (`mode: "multi"`): một workspace có thể gom nhiều repo con độc lập, dùng chung thuật toán resolve đường dẫn với `mode: "single"`. Bản minor, tương thích ngược hoàn toàn: cấu hình ba khóa cũ suy ra `mode = "single"`, `projects = []` và resolve y hệt trước đây. Chi tiết, cách nâng cấp, năm hạn chế đã biết và cảnh báo rollback: `release-notes/4.4.0.md`.

@@ -26,7 +26,7 @@ Claude-specific:
 - Commands: `.claude/commands/*.md`
 - **Auto-intake**: in an onboarded repo, ANY natural language request modifying code (feature/bug/change/tweak) MUST trigger `project-manager`. There are NO exceptions for "small tasks". Q&A / explain code / step slash → do **not** open PM.
 - **Approvals**: at each gate, agent asks a confirmation question; reply yes/no, có/không, or natural language — see contract § 5.4.1 (tokens optional)
-- Slash overrides (when needed): `/onboarding`, `/handoff`, `/caveman`, `/specification-synthesizer`, `/qa-issues`, `/build-docs-sdd`, `/build-docs-api-spec`, **`/project-manager`** (mandatory PM mode — full workflow orchestration), `/grill-me`, `/triage`, `/analyze`, `/requirements`, `/adr`, `/design`, `/tasks`, `/acceptance`, `/spec-review`, `/spec`, `/develop`, `/review`, `/qa`, `/converge`, `/deploy`
+- Slash overrides (when needed): `/onboarding`, `/handoff`, `/caveman`, `/specification-synthesizer`, `/qa-issues`, `/build-docs-sdd`, `/build-docs-api-spec`, `/build-incident-report`, **`/project-manager`** (mandatory PM mode — full workflow orchestration), `/grill-me`, `/triage`, `/analyze`, `/requirements`, `/adr`, `/design`, `/tasks`, `/acceptance`, `/spec-review`, `/spec`, `/develop`, `/review`, `/qa`, `/converge`, `/deploy`
 
 **CRITICAL TOOL INVARIANT**: The Root Agent is STRICTLY FORBIDDEN from using any file-edit capability or shell commands to edit application code directly. All code edits MUST be delegated to the `developer` subagent after creating an `APPROVED_SPEC_PACKAGE`. Platform tool names live only in `.agents/rules/agent-mode.md`.
 
@@ -34,7 +34,7 @@ Claude-specific:
 
 **CRITICAL**: When the turn is lifecycle / continue-REQ / approval / `/project-manager` / already in PM, read `.agents/rules/agent-mode.md` (scoped — see **When these rules apply**). Skip Spec Package-forcing rules for Q&A / explain code / meta / bypass / non-PM step slash.
 
-- **Documentation skills**: `/build-docs-sdd` (internal Solution Design Document) and `/build-docs-api-spec` (partner API Specification) run outside the Spec Package pipeline — no manifest, no REQ state, no code edits. A request only for a document does **not** open PM (see `AGENTS.md` § Documentation skills).
+- **Documentation skills**: `/build-docs-sdd` (internal Solution Design Document), `/build-docs-api-spec` (partner API Specification) and `/build-incident-report` (leadership/BOD incident report) run outside the Spec Package pipeline — no manifest, no REQ state, no code edits. A request only for a document does **not** open PM (see `AGENTS.md` § Documentation skills).
 
 **Generated docs under `docs/tasks/` must be Vietnamese** (see `AGENTS.md`).
 

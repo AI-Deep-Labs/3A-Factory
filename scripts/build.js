@@ -48,7 +48,7 @@ const UTILITY_SKILLS = [
 
 // Documentation authoring skills (utility, outside the Spec Package pipeline).
 
-const DOC_SKILLS = ['build-docs-sdd', 'build-docs-api-spec'];
+const DOC_SKILLS = ['build-docs-sdd', 'build-docs-api-spec', 'build-incident-report'];
 
 
 

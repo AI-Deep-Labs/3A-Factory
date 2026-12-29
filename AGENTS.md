@@ -93,7 +93,7 @@ In `mode: "multi"`, these markers are reliable only when the agent runs at the *
 | Continue an existing REQ / `docs/tasks/…` path | Meta questions about tooling (unless user asks to run the workflow) |
 | Approval reply at an **active** gate (yes/no, có/không, `APPROVED_*`) | User already invoked a step slash (`/triage`, `/develop`, `/qa`, `/deploy`, `/qa-issues`, …) — that skill owns the turn |
 | | User explicitly asks to bypass the workflow |
-| | Documentation only — author or refresh a solution design document / partner API specification (`build-docs-sdd`, `build-docs-api-spec`) |
+| | Documentation only — author or refresh a solution design document / partner API specification / incident report (`build-docs-sdd`, `build-docs-api-spec`, `build-incident-report`) |
 | | Ambiguous → ask one yes/no (open Spec Package vs answer only); do not triage until they choose workflow |
 
 ### After routing (Intent matched)
@@ -149,8 +149,8 @@ When the turn is lifecycle / continue-REQ / approval / `/project-manager` / alre
 
 ## Skills & Tool Mapping
 
-- `.agents/skills/<name>/SKILL.md`: Workflow + utility skill bodies (25 skills)
-- `.agents/commands/<name>.md`: Canonical command files (11 command files: 10 slash commands for entry points and utilities, plus the `ai-workflow` rule)
+- `.agents/skills/<name>/SKILL.md`: Workflow + utility skill bodies (26 skills)
+- `.agents/commands/<name>.md`: Canonical command files (12 command files: 11 slash commands for entry points and utilities, plus the `ai-workflow` rule)
 - `.agents/rules/mermaid-diagram-standards.md`: diagram standard shared by the documentation skills (single source — both point at this file)
 
 | Tool | Native files | Notes |
@@ -162,19 +162,20 @@ When the turn is lifecycle / continue-REQ / approval / `/project-manager` / alre
 
 ## Documentation skills (outside the pipeline)
 
-`build-docs-sdd` and `build-docs-api-spec` author long-form documents from the codebase. They are utility skills like `handoff` and `qa-issues`: no Spec Package, no `manifest.yaml`, no REQ state, and no application code changes. A request that only asks for a document does **not** open PM.
+`build-docs-sdd`, `build-docs-api-spec` and `build-incident-report` author long-form documents outside the codebase lifecycle. They are utility skills like `handoff` and `qa-issues`: no Spec Package, no `manifest.yaml`, no REQ state, and no application code changes. A request that only asks for a document does **not** open PM.
 
 | Skill | Document | Readers | Output name |
 |---|---|---|---|
 | `build-docs-sdd` | Solution Design Document — how the system is implemented today | Internal only | `<topic>-solution-design.md` |
 | `build-docs-api-spec` | Integration / API Specification — what two systems exchange | Internal **and** the partner | `<topic>-integration-api-specification.md` |
+| `build-incident-report` | Incident report / postmortem — what happened, impact, decisions needed, root cause, remediation | Leadership/BOD (sections 1–6) **and** engineering (sections 7–12) | `<INC-id-or-topic>-incident-report.md` |
 
-Both resolve the output directory from `.agents/configs/spec_config.json` (`docs/` by default, `docs/tasks/<REQ-slug>/` when the document belongs to an open REQ) and both follow `.agents/rules/mermaid-diagram-standards.md`. A finding that needs a code change is reported to the user, who opens a REQ through `project-manager`; these skills never edit application code, never commit, never push, never merge.
+All three resolve the output directory from `.agents/configs/spec_config.json` (`docs/` by default, `docs/tasks/<REQ-slug>/` when the document belongs to an open REQ). `build-docs-sdd` and `build-docs-api-spec` additionally follow `.agents/rules/mermaid-diagram-standards.md`; `build-incident-report` does not use diagrams. A finding that needs a code change is reported to the user, who opens a REQ through `project-manager`; none of these skills ever edit application code, commit, push, or merge.
 
 ## Language
 
-- Skill/rule/template instructions: **English**. The two documentation skills keep Vietnamese guidance, because the documents they produce are Vietnamese; their trigger keywords are bilingual.
-- Generated artifact bodies (`docs/tasks/`, docs content): **Vietnamese**; IDs/status tokens: **English**.
+- Skill/rule/template instructions: **English**. The three documentation/report skills keep Vietnamese guidance, because `build-docs-sdd`/`build-docs-api-spec` documents are Vietnamese and `build-incident-report`'s own instructions are written once in Vietnamese; their trigger keywords are bilingual.
+- Generated artifact bodies (`docs/tasks/`, docs content): **Vietnamese**; IDs/status tokens: **English**. `build-incident-report` is the one exception that may produce an English report body when the audience needs English (its instructions say when).
 
 ## Naming & id allocation
 

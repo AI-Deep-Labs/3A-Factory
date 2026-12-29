@@ -1,7 +1,7 @@
 # 3a-factory
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-4.4.0-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-4.4.1-blue.svg)](package.json)
 
 **3A-Factory** là bộ workflow template cho AI Agent (Claude Code, Gemini CLI, Cursor) nhằm vận hành vòng đời phát triển phần mềm theo kiến trúc **Feature-local Spec Package** (SDLC greenfield).
 
@@ -89,7 +89,7 @@ Mô tả yêu cầu tự nhiên (Auto-intake) / `/project-manager`
 
 ## Commands (Lệnh cho Người Dùng)
 
-Bộ cài gồm 25 skill, 11 tệp command (10 lệnh slash và rule `ai-workflow`) và 6 persona subagent.
+Bộ cài gồm 26 skill, 12 tệp command (11 lệnh slash và rule `ai-workflow`) và 6 persona subagent.
 
 Người dùng chỉ cần tương tác qua các **Entry Point & Utility Commands** dưới đây. Toàn bộ các bước kỹ thuật nội bộ (như viết spec, chia task, code, review) đều do `project-manager` gọi dưới dạng Native Tools.
 
@@ -104,18 +104,20 @@ Người dùng chỉ cần tương tác qua các **Entry Point & Utility Command
 /grill-me                  # Yêu cầu Agent chất vấn người dùng để làm rõ yêu cầu
 /build-docs-sdd            # Khảo sát codebase → Tài liệu Thiết kế Giải pháp (nội bộ)
 /build-docs-api-spec       # Tài liệu Đặc tả Tích hợp / API Specification (gửi đối tác)
+/build-incident-report     # Báo cáo sự cố (incident report / postmortem) cho lãnh đạo & BOD
 ```
 
-### Tài liệu kỹ thuật (nằm ngoài pipeline)
+### Tài liệu & báo cáo (nằm ngoài pipeline)
 
-Hai lệnh `build-docs-*` biên soạn tài liệu dài từ chính source code. Chúng là utility giống `/handoff` và `/qa-issues`: không mở Spec Package, không ghi `manifest.yaml`, không đổi state REQ, và **không sửa code**.
+Ba lệnh dưới đây biên soạn tài liệu dài, không gắn với codebase lifecycle. Chúng là utility giống `/handoff` và `/qa-issues`: không mở Spec Package, không ghi `manifest.yaml`, không đổi state REQ, và **không sửa code**.
 
 | Lệnh | Tài liệu | Người đọc | Tên file mặc định |
 |---|---|---|---|
 | `/build-docs-sdd` | Solution Design Document — hệ thống hiện đang được hiện thực **như thế nào** | Chỉ nội bộ | `<chủ-đề>-solution-design.md` |
 | `/build-docs-api-spec` | Đặc tả Tích hợp / API Specification — hai hệ thống trao đổi **cái gì** | Nội bộ **và** đối tác | `<chủ-đề>-integration-api-specification.md` |
+| `/build-incident-report` | Báo cáo sự cố — chuyện gì xảy ra, tác động, quyết định cần lãnh đạo, nguyên nhân gốc, khắc phục | Lãnh đạo/BOD (mục 1–6) **và** kỹ thuật (mục 7–12) | `<mã-INC-hoặc-chủ-đề>-incident-report.md` |
 
-Cả hai lấy thư mục đích từ `.agents/configs/spec_config.json` (mặc định `docs/`, hoặc `docs/tasks/<REQ-slug>/` khi tài liệu thuộc một REQ đang mở) và tuân thủ chuẩn sơ đồ chung tại `.agents/rules/mermaid-diagram-standards.md`. Phát hiện nào cần sửa code thì báo lại cho người dùng để mở REQ qua `project-manager`.
+Cả ba lấy thư mục đích từ `.agents/configs/spec_config.json` (mặc định `docs/`, hoặc `docs/tasks/<REQ-slug>/` khi tài liệu thuộc một REQ đang mở). `build-docs-sdd` và `build-docs-api-spec` còn tuân thủ chuẩn sơ đồ chung tại `.agents/rules/mermaid-diagram-standards.md`; `build-incident-report` không dùng sơ đồ. Phát hiện nào cần sửa code thì báo lại cho người dùng để mở REQ qua `project-manager`.
 
 ## Approval gates
 
@@ -139,7 +141,7 @@ Tại mỗi gate, agent **hỏi xác nhận**; user trả lời có/không, đ�
 
 ## Workspace nhiều dự án (`mode: "multi"`)
 
-Khi `.agents/configs/spec_config.json` khai báo `mode: "multi"` và `projects[]`, một workspace có thể gom nhiều repo con (mỗi `projects[].root` là một repo git riêng). Agent xác định `target_project` trước khi resolve `docs_root`; khối path-resolution có mặt ở 22/25 skill dùng chung một thuật toán cho cả hai mode, chỉ thêm bước chọn `target_project` (contract § 5.9.3).
+Khi `.agents/configs/spec_config.json` khai báo `mode: "multi"` và `projects[]`, một workspace có thể gom nhiều repo con (mỗi `projects[].root` là một repo git riêng). Agent xác định `target_project` trước khi resolve `docs_root`; khối path-resolution có mặt ở 22/26 skill dùng chung một thuật toán cho cả hai mode, chỉ thêm bước chọn `target_project` (contract § 5.9.3).
 
 **Năm hạn chế đã biết:**
 1. `.agents/` ở gốc workspace không nằm trong repo git nào → tooling không có lịch sử git; nâng cấp bằng `--force` chỉ còn lưới an toàn `.bak`, không rollback được bằng git.
@@ -164,6 +166,7 @@ Khi `.agents/configs/spec_config.json` khai báo `mode: "multi"` và `projects[]
 - [Approvals](docs/approvals.md)
 - [Breaking changes](BREAKING-CHANGES.md)
 - [Changelog](CHANGELOG.md)
+- [Release notes 4.4.1](release-notes/4.4.1.md)
 - [Release notes 4.4.0](release-notes/4.4.0.md)
 - [Release notes 4.3.0](release-notes/4.3.0.md)
 - [Release notes 4.2.4](release-notes/4.2.4.md)
