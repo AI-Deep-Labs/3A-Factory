@@ -67,7 +67,7 @@ TASK-001  Contract § 5.9 / § 5.8 / § 5.1            (nguồn chân lý — ph
 
 ### TASK-001 — Contract: § 5.9 (thuật toán + khối canonical + quy tắc `projects[]`), § 5.8 (4 token), § 5.1 (phạm vi cấp phát)
 
-- Status: review
+- Status: done
 - Priority: must
 - Owner: `developer`
 - Risk: high
@@ -131,7 +131,7 @@ Contract mô tả đầy đủ hai mode, bốn token ở hai nơi, khối canoni
 
 ### TASK-002 — Cấu hình, schema và template manifest
 
-- Status: draft
+- Status: review
 - Priority: must
 - Owner: `developer`
 - Risk: medium

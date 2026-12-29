@@ -268,6 +268,34 @@ describe('json-schema-lite (UT-002)', () => {
   });
 });
 
+// UT-008 (FR-011, DES-DATA-001)
+describe('manifest schema: optional root project key (UT-008)', () => {
+  const run = (mutate) => {
+    const m = baseManifest();
+    mutate(m);
+    return schemaLite.validate(SCHEMA, m);
+  };
+  it('accepts a manifest without the project key', () => {
+    assert.deepEqual(run(() => {}).errors, []);
+  });
+  it('accepts project: "web"', () => {
+    assert.deepEqual(run((m) => { m.project = 'web'; }).errors, []);
+  });
+  it('accepts project: "" (workspace level or single mode)', () => {
+    assert.deepEqual(run((m) => { m.project = ''; }).errors, []);
+  });
+  it('rejects project: "Web" (not kebab-case)', () => {
+    assert.match(run((m) => { m.project = 'Web'; }).errors.join('\n'), /project/);
+  });
+  it('rejects project: "a/b" (not kebab-case)', () => {
+    assert.match(run((m) => { m.project = 'a/b'; }).errors.join('\n'), /project/);
+  });
+  it('schema_version stays const 1 regardless of project', () => {
+    assert.equal(run((m) => { m.project = 'web'; }).ok, true);
+    assert.equal(SCHEMA.properties.schema_version.const, 1);
+  });
+});
+
 // UT-003 (FR-006, FR-007, BR-002, NFR-001, NFR-002)
 describe('real manifests, template and fixtures (UT-003)', () => {
   it('REQ-000001, REQ-000002, REQ-000003 and the example package pass (AC-007)', () => {

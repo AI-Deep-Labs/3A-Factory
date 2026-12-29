@@ -51,21 +51,23 @@ approval:
     approved_at: null
 
 execution:
-  current_task: TASK-001
-  completed_tasks: []
+  current_task: TASK-002
+  completed_tasks: ["TASK-001"]
   blocked_tasks: []
   attempts: {}
-  last_activity_at: "2026-12-28T09:34:15Z"
+  last_activity_at: "2026-12-29T04:00:00Z"
   last_activity_by: project-manager
 
 review:
   status: passed
-  current_task: TASK-001
+  current_task: null
   blockers: []
   warnings:
-    - "TASK-001 review PASSED. Canonical block diffed byte-identical to design.md (31/31 lines). Both override==true branches carry the five contract bullets verbatim (checked via grep at both occurrences). single-mode behaviour diffed against git show v4.3.0 - unchanged in meaning. Four new tokens present in both section 5.8 and 5.9.5 with correct owners. projects[] validation rules match design. Section 5.1 allocation sentence adds scope only, formula unchanged. validate-all.js ALL_PASSED, npm test 10/10 suites green, no test file touched."
-    - "Non-blocking WARNING (reviewer item 10): the canonical block's self-referential sentence (mode multi determines target_project per 5.9.3, while itself inside 5.9.3) is copied byte-for-byte from the approved design.md block, so it is a pre-existing design artifact, not a TASK-001 defect. Noted for awareness; not fixed here since fixing it would break byte-identical-to-design requirement."
-  reviewed_at: "2026-12-29T03:30:00Z"
+    - "TASK-001 review PASSED (committed as 55b2fb6). Canonical block diffed byte-identical to design.md (31/31 lines); both override==true branches carry the five contract bullets verbatim; single-mode behaviour diffed against v4.3.0 unchanged; four tokens in both 5.8/5.9.5; projects[] rules match design; 5.1 scope sentence added, formula unchanged."
+    - "TASK-002 review PASSED. Scope: 4 files (spec_config.json, manifest schema, manifest template, tests/manifest.test.js) plus PM's own manifest.yaml/tasks.md edits (not a scope violation, checked). spec_config.json 5 keys in order, matches design; tests/installer.test.js:279 confirmed to read it dynamically. Schema project optional, not required, schema_version still const 1, git block byte-identical (diffed). Template: exactly one comment line, placement verified against validate-manifest.js:84-116 and instruction-consistency.js checkArtifacts - neither disturbed. tests/manifest.test.js diff is add-only (28 lines added, 0 removed); 6 new UT-008 cases read and judged correct. validate-all ALL_PASSED; npm test 10/10 suites, manifest.test.js 48/48 (42 pre-existing + 6 new). Manifest count 7 confirmed by independent find."
+    - "Non-blocking WARNING on TASK-001 (pre-existing design artifact, not a defect): canonical block's self-referential sentence, copied byte-for-byte from the approved design.md, cannot be fixed without breaking byte-identical-to-design requirement."
+    - "Non-blocking WARNING on TASK-002: two UT-008 rejection test cases assert the error message loosely (contains /project/) rather than the precise field path; reviewer confirmed the real error message does name the correct field (json-schema-lite.js:169-170), so no bug is hidden - just a looser-than-ideal assertion, consistent with existing file style."
+  reviewed_at: "2026-12-29T05:00:00Z"
 
 qa:
   unit_test: pending
@@ -79,4 +81,5 @@ qa:
 git:
   working_branch: refactor/REQ-000006-multi-project-path-resolution
   branch_guard_status: done
-  commits: {}                   # map of TASK-NNN → short commit hash (set after each review PASSED)
+  commits:
+    TASK-001: "55b2fb6"

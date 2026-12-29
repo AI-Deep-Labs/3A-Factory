@@ -1,5 +1,7 @@
 {
   "override": false,
+  "mode": "single",
   "project": "",
-  "path": ""
+  "path": "",
+  "projects": []
 }
